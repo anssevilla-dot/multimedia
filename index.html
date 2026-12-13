@@ -145,9 +145,9 @@ input[type=range].slide{flex:1 1 170px;min-width:0;height:32px;accent-color:var(
 .nextup{background:var(--surface2);border-radius:8px;padding:10px 12px}
 .star{position:relative;display:inline-block;font-size:36px;line-height:1;color:var(--line);width:1em;text-align:center}
 .star i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;font-style:normal;color:var(--star);height:100%;text-align:left}
-.cover{aspect-ratio:2/3}
-.cover.cv-tv{aspect-ratio:4/3}
-.cover.cv-music{aspect-ratio:1/1}
+/* One shape for every format, so rows line up like a streaming service. */
+.cover{aspect-ratio:1/1}
+.cover .cimg{object-position:50% 30%}
 .cover.cv-pod{aspect-ratio:1/1;border-radius:26%}
 .cover.cv-book{border-radius:3px 8px 8px 3px}
 .cover .art{position:absolute;inset:0;width:100%;height:100%}
