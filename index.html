@@ -618,7 +618,7 @@ function render(){
  if(!S.session){m.innerHTML=vAuth();return}
  if(!S.onboarded){m.innerHTML=vIntro();return}
  const pnS=document.querySelector('.plnew'),pnT=pnS?pnS.scrollTop:0;const sc={};m.querySelectorAll&&m.querySelectorAll('[data-rail]').forEach(e=>sc[e.dataset.rail]=e.scrollLeft);
- m.innerHTML=(ui.gs?vSearch():'')+(ui.pick?vSheet():'')+(ui.add?vAdd():'')+(ui.song?vSong():'')+(ui.qlog?vQlog():'')+(ui.nfm?vNfm():'')+(ui.next?vNext():'')+(ui.epRate?vEpRate():'')+(ui.prog?vProg():'')+(ui.moreOpen?vMoreSheet():'')+subNav()+vChange()+(ui.friend?vFriend:ui.cr?vCreator:ui.trail.length?vDetail:{recs:vRecs,activity:vActivity,gen:vGen,browse:vBrowse,season:vSeason,pairs:vPairs,together:vTogether,more:vMoreMenu,plans:vPlans,clubs:vClubs,library:vLibrary,profile:vProfile,recap:vRecap,saved:vSaved,data:vData,account:vAccount,me:vMe}[ui.tab])();
+ m.innerHTML=(ui.gs?vSearch():'')+(ui.pick?vSheet():'')+(ui.add?vAdd():'')+(ui.song?vSong():'')+(ui.qlog?vQlog():'')+(ui.nfm?vNfm():'')+(ui.next?vNext():'')+(ui.epRate?vEpRate():'')+(ui.prog?vProg():'')+(ui.moreOpen?vMoreSheet():'')+subNav()+vFin()+vChange()+(ui.friend?vFriend:ui.cr?vCreator:ui.trail.length?vDetail:{recs:vRecs,activity:vActivity,gen:vGen,browse:vBrowse,season:vSeason,pairs:vPairs,together:vTogether,more:vMoreMenu,plans:vPlans,clubs:vClubs,library:vLibrary,profile:vProfile,recap:vRecap,saved:vSaved,data:vData,account:vAccount,me:vMe}[ui.tab])();
  if(m.querySelectorAll)m.querySelectorAll('[data-rail]').forEach(e=>{if(sc[e.dataset.rail])e.scrollLeft=sc[e.dataset.rail]});
  {const pn=document.querySelector('.plnew');if(pn&&pnT)pn.scrollTop=pnT}
  if(ui.add)drawLogResults();
@@ -2016,6 +2016,8 @@ function vNfm(){const c=ITEM[ui.nfm];if(!c){ui.nfm=null;return ''}const tg=ui.nf
  <div class="note">Show me less of (optional)</div><div class="row">${tags.map(t=>`<button class="chip" aria-pressed="${tg.includes(t)}" data-act="nfmtag" data-v="${t}">${tn(t)}</button>`).join('')}</div>
  <div class="row" style="margin-top:12px"><button class="btn" data-act="nfmsave">${tg.length?'Hide it and show less of that':'Hide it'}</button></div>
  <p class="note">You can undo this right after, or later on your taste.</p></div>`}
+function finSnap(id){const r=rec(id);if(r)ui.fin={id,prev:{status:r.status,date:r.date,detail:JSON.parse(JSON.stringify(r.detail||{}))}}}
+function vFin(){const f=ui.fin;if(!f||!ITEM[f.id])return '';return `<div class="chg" role="status"><div class="row between"><b>Marked ${esc(ITEM[f.id].title)} as finished.</b><button class="btn sm ghost" data-act="finclose" aria-label="Dismiss">✕</button></div><div class="note">Tapped by mistake? Undo puts it back to how it was.</div><div class="row"><button class="btn sm" data-act="finundo">Undo</button></div></div>`}
 function vChange(){const ch=ui.change;if(!ch)return '';const c=ITEM[ch.id];if(!c)return '';
  const nm=t=>ch.out.map(i=>`“${esc(ITEM[i].title)}”`).join(', ');
  return `<div class="chg" role="status"><div class="row between"><b>Got it. ${esc(c.title)} is hidden.</b><button class="btn sm ghost" data-act="chgclose" aria-label="Dismiss">✕</button></div>
@@ -2026,7 +2028,7 @@ function vChange(){const ch=ui.change;if(!ch)return '';const c=ITEM[ch.id];if(!c
 function vNotFor(){const L=(S.notFor||[]).filter(n=>ITEM[n.id]);if(!L.length)return '';
  return `<section class="panel"><h3>Things you said are not for you</h3><p class="note">Each one lowers those tags for that format only. Undo any of them.</p><div class="grid">${L.map(n=>`<div class="card"><div class="row between">${chipT(ITEM[n.id].type)}<span class="note">${n.date||''}</span></div><b>${esc(ITEM[n.id].title)}</b><div class="row">${n.tags.map(t=>`<span class="tag">${tn(t)}</span>`).join('')}</div><div class="row"><button class="btn sm ghost" data-act="nfmremove" data-v="${n.id}">Undo</button></div></div>`).join('')}</div></section>`}
 const vProfile=()=>vProfile0()+vNotFor();
-function vQlog(){const it=ITEM[ui.qlog];if(!it){ui.qlog=null;return ''}return `<div class="sheet-bg" data-act="cancel"></div><div class="sheet" style="max-height:88vh" role="dialog" aria-label="Log ${esc(it.title)}">${logForm(it)}</div>`}
+function vQlog(){const it=ITEM[ui.qlog];if(!it){ui.qlog=null;return ''}return `<div class="sheet-bg" data-act="cancel"></div><div class="sheet" style="max-height:88vh" role="dialog" aria-label="Log ${esc(it.title)}">${ui.fin&&ui.fin.id===it.id?vFin():''}${logForm(it)}</div>`}
 const niceEp=l=>l.replace(/^S(\d+) E(\d+)$/,'Season $1, Episode $2');
 function progLine(c,d){
  if(c.type==='tv'||c.type==='pod'){const n=d.eps||0;return ` · ${n} ep done · next ${epLabel(c.id,n+1)}`}
@@ -2344,10 +2346,10 @@ document.addEventListener('click',e=>{
     if(sn){const si=Number(sn.value),e=Number(document.getElementById('pg-ep').value);d.eps=SE.slice(0,si-1).reduce((a,b)=>a+b,0)+e}else if(n&&n.value!=='')d.eps=Math.max(0,Math.floor(Number(n.value)));
     d.epsFrom=undefined;r.date=today();ui.progLast=null;save()}break}
   case'eprateopen':ui.progBack=v;ui.prog=null;ui.epRate=v;break;
-  case'progsave':{const r=rec(v);if(r){const d=r.detail=r.detail||{},pc=document.getElementById('pg-pct'),pg=document.getElementById('pg-page'),tt=document.getElementById('pg-total');
+  case'progsave':{const r=rec(v);if(r){const wasDone=r.status==='done';if(!wasDone)finSnap(v);const d=r.detail=r.detail||{},pc=document.getElementById('pg-pct'),pg=document.getElementById('pg-page'),tt=document.getElementById('pg-total');
     d.pct=Math.max(0,Math.min(100,Math.round(Number(pc.value)||0)));if(pg&&pg.value!=='')d.page=Math.max(0,Math.floor(Number(pg.value)));if(tt&&tt.value!=='')d.pages=Math.max(1,Math.floor(Number(tt.value)));
-    r.date=today();if(d.pct>=100){r.status='done';ui.qlog=v;celebrate()}save()}ui.prog=null;break}
-  case'progdone':{const r=rec(v);if(r){r.status='done';r.date=today();const d=r.detail=r.detail||{};if(ITEM[v].type==='book'||ITEM[v].type==='film')d.pct=100;save();ui.qlog=v;celebrate()}ui.prog=null;break}
+    r.date=today();if(d.pct>=100&&!wasDone){r.status='done';ui.qlog=v;celebrate()}else{ui.fin=null}save()}ui.prog=null;break}
+  case'progdone':{const r=rec(v);if(r){finSnap(v);r.status='done';r.date=today();const d=r.detail=r.detail||{};if(ITEM[v].type==='book'||ITEM[v].type==='film')d.pct=100;save();ui.qlog=v;celebrate()}ui.prog=null;break}
   case'ptab':ui.ptab=v;ui.ovList=null;break;
   case'histby':ui.hist.by=v;break;
   case'histopen':ui.hist.open[v]=!ui.hist.open[v];break;
@@ -2497,6 +2499,8 @@ document.addEventListener('click',e=>{
     ui.change={id,tags:tg,type:c.type,out,inn:inn.slice(0,3)};save()}
     ui.nfm=null;ui.nfmTags=[];break}
   case'nfmundo':{const ch=ui.change;if(ch){S.dismissed=S.dismissed.filter(i=>i!==ch.id);S.notFor=(S.notFor||[]).filter(n=>n.id!==ch.id);ui.change=null;save()}break}
+  case'finundo':{const f=ui.fin,r=f&&rec(f.id);if(r){r.status=f.prev.status;r.date=f.prev.date;r.detail=f.prev.detail;if(ui.qlog===f.id)ui.qlog=null;ui.addRating=null}ui.fin=null;save();break}
+  case'finclose':ui.fin=null;break;
   case'chgclose':ui.change=null;break;
   case'nfmremove':{S.notFor=(S.notFor||[]).filter(n=>n.id!==v);S.dismissed=S.dismissed.filter(i=>i!==v);save();break}
   case'logthis':ui.add=false;ui.qlog=v;ui.editing=null;ui.pick=null;break;
@@ -2523,7 +2527,7 @@ document.addEventListener('click',e=>{
    S.records.push({id:'r_'+v,itemId:v,status:st,rating:(nr||document.getElementById('f-rating').value==='')?null:Number(document.getElementById('f-rating').value),date:st==='planned'?null:document.getElementById('f-date').value||today(),started:st==='planned'?undefined:(document.getElementById('f-started').value||undefined),detail:d,stood:[...document.querySelectorAll('.stood:checked')].map(x=>x.value),note:document.getElementById('f-note').value.slice(0,2000),attrs:Object.fromEntries(ATTRS.map(a=>[a[0],document.getElementById('a-'+a[0])]).filter(([k,e])=>e&&e.value!=='').map(([k,e])=>[k,Number(e.value)])),ctags:[...document.querySelectorAll('#ctagbox [aria-pressed="true"]')].map(x=>x.dataset.ctag).slice(0,12),source:old&&old.source==='import'?'import':'manual',sourceDetail:old&&old.source==='import'?old.sourceDetail:undefined});
    {const nrec=S.records[S.records.length-1],pr=document.getElementById('f-prior');if(old){nrec.history=(old.history||[]).map(x=>Object.assign({},x));nrec.ratedOn=old.ratedOn;nrec.ratedPass=old.ratedPass;if(nrec.rating!=null&&old.rating!=null&&nrec.rating!==old.rating){nrec.history.push(mkPast(old));nrec.ratedOn=today();nrec.ratedPass=(old.rounds||[]).length}else if(nrec.rating!=null&&old.rating==null){nrec.ratedOn=today();nrec.ratedPass=(old.rounds||[]).length}}else if(nrec.rating!=null){nrec.ratedOn=today();nrec.ratedPass=0};if(!nrec.history||!nrec.history.length)delete nrec.history;if(old&&old.rounds&&old.rounds.length)nrec.rounds=old.rounds;if(pr){if(pr.value!==''&&Number(pr.value)>0)nrec.prior=Math.min(99,Math.floor(Number(pr.value)))}else if(old&&old.prior)nrec.prior=old.prior}
    {const nr=rec(v);if(nr&&nr.status==='done'&&!(old&&old.status==='done')&&nextPicks(v).length)ui.next=v}
-   ui.editing=null;if(!ui.qlog)ui.tab='recs';ui.qlog=null;ui.addRating=null;save();break}
+   ui.editing=null;if(!ui.qlog)ui.tab='recs';ui.fin=null;ui.qlog=null;ui.addRating=null;save();break}
   case'pin':S.over[v]=Object.assign({},ov(v),{pinned:!ov(v).pinned});save();break;
   case'block':S.over[v]=Object.assign({},ov(v),{blocked:true});save();break;
   case'unblock':S.over[v]=Object.assign({},ov(v),{blocked:false});save();break;
