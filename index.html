@@ -623,9 +623,17 @@ function applyPal(){let pl=PALS.find(x=>x[0]===S.palette);if(!pl||pl[2]==null)pl
  if(!pl){if(el)el.remove();return}
  if(!el){el=document.createElement('style');el.id='palstyle'}
  const css=palCSS(pl);if(el.textContent!==css)el.textContent=css;(document.body||document.head).appendChild(el)}
-function vPal(){return `<h3>Color theme</h3><p class="note">Changes the accent and background tint. Light and dark still follow your device. The format colors for books, films, TV, music and podcasts stay the same.</p><div class="row" role="group" aria-label="Color theme">${PALS.map(x=>`<button class="chip" aria-pressed="${(S.palette||'violet')===x[0]}" data-act="pal" data-v="${x[0]}"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${x[3]};border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);margin-right:6px;vertical-align:-1px"></span>${x[1]}</button>`).join('')}</div>`}
+/* Appearance: "Match device" leaves whatever the page host set (nothing, or the viewer's own light/dark choice); Light and Dark force data-theme, which the stylesheet already handles. */
+let hostTheme=document.documentElement.getAttribute('data-theme'),forcedTheme=null;
+function applyMode(){const m=S.mode==='light'||S.mode==='dark'?S.mode:'system',r=document.documentElement,cur=r.getAttribute('data-theme');
+ if(cur!==forcedTheme)hostTheme=cur;
+ const want=m==='system'?hostTheme:m;
+ if(want==null)r.removeAttribute('data-theme');else if(cur!==want)r.setAttribute('data-theme',want);
+ forcedTheme=want==null?null:want}
+try{new MutationObserver(()=>{if(S&&S.session!==undefined)applyMode()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+function vPal(){return `<h3>Appearance</h3><p class="note">Match device follows your phone or computer’s light and dark setting.</p><div class="row" role="group" aria-label="Appearance">${[['system','Match device'],['light','Light'],['dark','Dark']].map(x=>`<button class="chip" aria-pressed="${(S.mode||'system')===x[0]}" data-act="mode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><h3>Color theme</h3><p class="note">Changes the accent and background tint, in light and dark. The format colors for books, films, TV, music and podcasts stay the same.</p><div class="row" role="group" aria-label="Color theme">${PALS.map(x=>`<button class="chip" aria-pressed="${(S.palette||'violet')===x[0]}" data-act="pal" data-v="${x[0]}"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${x[3]};border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);margin-right:6px;vertical-align:-1px"></span>${x[1]}</button>`).join('')}</div>`}
 function render(){
- applyPal();drawChrome(); const m=document.getElementById('main');
+ applyMode();applyPal();drawChrome(); const m=document.getElementById('main');
  if(!S.session){m.innerHTML=vAuth();return}
  if(!S.onboarded){m.innerHTML=vIntro();return}
  const pnS=document.querySelector('.plnew'),pnT=pnS?pnS.scrollTop:0;const sc={};m.querySelectorAll&&m.querySelectorAll('[data-rail]').forEach(e=>sc[e.dataset.rail]=e.scrollLeft);
@@ -2513,6 +2521,7 @@ document.addEventListener('click',e=>{
   case'nfmundo':{const ch=ui.change;if(ch){S.dismissed=S.dismissed.filter(i=>i!==ch.id);S.notFor=(S.notFor||[]).filter(n=>n.id!==ch.id);ui.change=null;save()}break}
   case'finundo':{const f=ui.fin,r=f&&rec(f.id);if(r){r.status=f.prev.status;r.date=f.prev.date;r.detail=f.prev.detail;if(ui.qlog===f.id)ui.qlog=null;ui.addRating=null}ui.fin=null;save();break}
   case'finclose':ui.fin=null;break;
+  case'mode':if(['system','light','dark'].includes(v)){S.mode=v;save()}break;
   case'pal':if(PALS.some(x=>x[0]===v)){S.palette=v;save()}break;
   case'chgclose':ui.change=null;break;
   case'nfmremove':{S.notFor=(S.notFor||[]).filter(n=>n.id!==v);S.dismissed=S.dismissed.filter(i=>i!==v);save();break}
