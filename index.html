@@ -631,7 +631,7 @@ function applyMode(){const m=S.mode==='light'||S.mode==='dark'?S.mode:'system',r
  if(want==null)r.removeAttribute('data-theme');else if(cur!==want)r.setAttribute('data-theme',want);
  forcedTheme=want==null?null:want}
 try{new MutationObserver(()=>{if(S&&S.session!==undefined)applyMode()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
-function vPal(){return `<h3>Appearance</h3><p class="note">Match device follows your phone or computer’s light and dark setting.</p><div class="row" role="group" aria-label="Appearance">${[['system','Match device'],['light','Light'],['dark','Dark']].map(x=>`<button class="chip" aria-pressed="${(S.mode||'system')===x[0]}" data-act="mode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><h3>Color theme</h3><p class="note">Changes the accent and background tint, in light and dark. The format colors for books, films, TV, music and podcasts stay the same.</p><div class="row" role="group" aria-label="Color theme">${PALS.map(x=>`<button class="chip" aria-pressed="${(S.palette||'violet')===x[0]}" data-act="pal" data-v="${x[0]}"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${x[3]};border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);margin-right:6px;vertical-align:-1px"></span>${x[1]}</button>`).join('')}</div>`}
+function vPal(){return `<h3>Appearance</h3><p class="note">Match device follows your phone or computer’s light and dark setting.</p><div class="row" role="group" aria-label="Appearance">${[['system','Match device'],['light','Light'],['dark','Dark']].map(x=>`<button class="chip" aria-pressed="${(S.mode||'system')===x[0]}" data-act="mode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><h3>Cover art</h3><label class="inline"><input type="checkbox" id="autocov" ${S.autoCovers===false?'':'checked'}> <span>Look up cover art online. Only the title and creator are sent, to Open Library (books) and Apple’s public search (music, podcasts, films, TV), and only the image address is kept in this browser. Covers you upload yourself always win. Where the page can’t reach those sites, you’ll see the plain title tiles.</span></label><h3>Color theme</h3><p class="note">Changes the accent and background tint, in light and dark. The format colors for books, films, TV, music and podcasts stay the same.</p><div class="row" role="group" aria-label="Color theme">${PALS.map(x=>`<button class="chip" aria-pressed="${(S.palette||'violet')===x[0]}" data-act="pal" data-v="${x[0]}"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${x[3]};border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);margin-right:6px;vertical-align:-1px"></span>${x[1]}</button>`).join('')}</div>`}
 function render(){
  applyMode();applyPal();drawChrome(); const m=document.getElementById('main');
  if(!S.session){m.innerHTML=vAuth();return}
@@ -641,6 +641,7 @@ function render(){
  if(m.querySelectorAll)m.querySelectorAll('[data-rail]').forEach(e=>{if(sc[e.dataset.rail])e.scrollLeft=sc[e.dataset.rail]});
  {const pn=document.querySelector('.plnew');if(pn&&pnT)pn.scrollTop=pnT}
  if(ui.add)drawLogResults();
+ covScan();
  document.body.classList.toggle('gsopen',!!ui.gs);
  if(typeof syncHash==='function')syncHash();
  if(ui.gs){drawGs();if(ui.gsFocus){ui.gsFocus=false;const q=document.getElementById('gs-q');if(q)q.focus()}}
@@ -2098,8 +2099,25 @@ function artSvg(c){const h=hashN(c.id+c.title),q=i=>((h>>>(i*4))&255)/255;let g=
  else if(c.type==='music'){const cx=40+q(1)*30,cy=35+q(2)*25;g=[38,28,19,10].map((r,i)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" opacity="${.12+i*.07}" stroke-width="2"/>`).join('')+`<circle cx="${cx}" cy="${cy}" r="4" fill="#fff" opacity=".5"/>`}
  else{g=Array.from({length:17},(_,i)=>{const hh=10+((h>>>(i%7))&31)+q(i%6)*22;return `<rect x="${6+i*5.4}" y="${42-hh/2}" width="3" height="${hh}" rx="1.5" fill="#fff" opacity=".3"/>`}).join('')}
  return `<svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`}
-function coverEl(c,o){o=o||{};const img=S.covers[c.id];
- return `<div class="cover cv-${c.type}${o.mini?' mini':''}${img?' hasimg':''}" ${o.open?`data-act="open" data-v="${c.id}" role="button" tabindex="0" aria-label="Open ${esc(c.title)}"`:''} ${o.style?`style="${o.style}"`:''}>${img?`<img class="cimg" alt="" src="${img}">`:artSvg(c)}<span class="ptype">${TYPES[c.type].s}</span><b>${esc(c.title)}</b><i>${esc(c.by)}</i></div>`}
+/* Automatic cover art. Looks each title up once (Open Library for books, Apple's public search for music, podcasts, films and TV) and remembers only the image address in this browser. Needs a page allowed to contact those sites; where it can't, tiles stay. Your own uploaded cover always wins. */
+const COVKEY='throughline-autocov';let COV={};try{COV=JSON.parse(localStorage.getItem(COVKEY)||'{}')}catch(e){}
+let covOff=false,covBusy=0;const covQ=[],covSeen=new Set();
+const autoCov=id=>S.autoCovers===false?'':(COV[id]&&COV[id].u)||'';
+const covNorm=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/^the /,'').replace(/[^a-z0-9]/g,'');
+const covOK=(want,got)=>{const a=covNorm(want),b=covNorm(got);return !!a&&!!b&&(b.includes(a)||a.includes(b))};
+async function covGet(u){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function covFind(c){const T=c.title,q=encodeURIComponent;
+ if(c.type==='book'){const j=await covGet(`https://openlibrary.org/search.json?title=${q(T)}&author=${q(String(c.by||'').split(/,|&| and /)[0])}&limit=5&fields=title,cover_i`);const h=(j.docs||[]).find(d=>d.cover_i&&covOK(T,d.title));return h?`https://covers.openlibrary.org/b/id/${h.cover_i}-M.jpg`:''}
+ const by={music:['music','album','collectionName','400x400'],pod:['podcast','podcast','collectionName','400x400'],film:['movie','movie','trackName','400x600'],tv:['tvShow','tvSeason','collectionName','400x300']}[c.type];if(!by)return '';
+ const j=await covGet(`https://itunes.apple.com/search?term=${q(T+' '+(c.type==='music'||c.type==='pod'?c.by:''))}&media=${by[0]}&entity=${by[1]}&limit=8`);
+ const h=(j.results||[]).find(d=>d.artworkUrl100&&covOK(T,d[by[2]]||d.collectionName||d.trackName));return h?h.artworkUrl100.replace(/\d+x\d+bb/,by[3]+'bb'):''}
+function covApply(id){const u=autoCov(id);if(!u)return;document.querySelectorAll('.cover[data-cid="'+id+'"]').forEach(el=>{if(el.querySelector('img.cimg'))return;const im=document.createElement('img');im.className='cimg';im.alt='';im.referrerPolicy='no-referrer';im.src=u;const art=el.querySelector('svg.art');if(art)art.replaceWith(im);else el.prepend(im);el.classList.add('hasimg')})}
+function covPump(){while(!covOff&&covBusy<3&&covQ.length){const id=covQ.shift(),c=ITEM[id];if(!c)continue;covBusy++;
+  covFind(c).then(u=>{COV[id]={u:u||'',t:Date.now()};try{localStorage.setItem(COVKEY,JSON.stringify(COV))}catch(e){}covApply(id)}).catch(e=>{covOff=true;covQ.length=0}).finally(()=>{covBusy--;covPump()})}}
+function covScan(){if(S.autoCovers===false||covOff)return;document.querySelectorAll('.cover[data-cid]').forEach(el=>{const id=el.dataset.cid;if(S.covers[id]||COV[id]||covSeen.has(id)||!ITEM[id])return;covSeen.add(id);covQ.push(id)});covPump()}
+document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.classList.contains('cimg')){const el=im.closest('.cover'),id=el&&el.dataset.cid;if(id&&!S.covers[id]){delete COV[id];covSeen.add(id);try{localStorage.setItem(COVKEY,JSON.stringify(COV))}catch(x){}}im.remove();if(el){el.classList.remove('hasimg');if(!el.querySelector('svg.art')&&ITEM[id])el.insertAdjacentHTML('afterbegin',artSvg(ITEM[id]))}}},true);
+function coverEl(c,o){o=o||{};const img=S.covers[c.id]||autoCov(c.id);
+ return `<div class="cover cv-${c.type}${o.mini?' mini':''}${img?' hasimg':''}" data-cid="${c.id}" ${o.open?`data-act="open" data-v="${c.id}" role="button" tabindex="0" aria-label="Open ${esc(c.title)}"`:''} ${o.style?`style="${o.style}"`:''}>${img?`<img class="cimg" alt="" referrerpolicy="no-referrer" src="${img}">`:artSvg(c)}<span class="ptype">${TYPES[c.type].s}</span><b>${esc(c.title)}</b><i>${esc(c.by)}</i></div>`}
 function vSheet(){
  const ids=ui.pick||[],t=ids.length===1?`“${esc(ITEM[ids[0]].title)}”`:ids.length+' titles';
  const ls=allLists();
@@ -2601,6 +2619,7 @@ document.addEventListener('change',e=>{
  else if(t.id==='f-status'){const v=t.value,plan=v==='planned',fs=document.getElementById('f-started'),fd=document.getElementById('f-date');document.getElementById('w-started').hidden=plan;document.getElementById('w-date').hidden=plan;document.getElementById('l-date').textContent=v==='done'?'Date finished':v==='stopped'?'Date stopped':'Last activity';if(!plan){if(v==='progress'&&!fs.value)fs.value=today();fd.value=today()}}
  else if(t.id==='period'){ui.period=t.value;render()}
  else if(t.id==='mgoal'){S.monthGoal=Math.max(1,Math.min(99,+t.value||10));save();render()}
+ else if(t.id==='autocov'){S.autoCovers=t.checked;save();if(t.checked){covOff=false;covSeen.clear()}render()}
  else if(t.id==='celeb'){S.celebrate=t.checked;save();render()}
  else if(t.id==='datefmt'){S.dateFmt=t.value;save();render()}
  else if(t.id==='pat-fmt'){ui.patFmt=t.value;render()}
