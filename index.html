@@ -618,11 +618,11 @@ const PALS=[['violet','Violet',null,'#5B3DF5'],['ocean','Ocean',212,'#1F5FD1','#
 function palCSS(pl){const h=pl[2],g=pl[0]==='graphite'?.35:1,hs=(a,b,c)=>`hsl(${h},${Math.round(a*g)}%,${b}%)`;
  const L=`--bg:${hs(35,96)};--surface:#FFFFFF;--surface2:${hs(28,92)};--fg:${hs(38,12)};--muted:${hs(14,40)};--line:${hs(24,86)};--accent:${pl[3]};--accent-fg:#FFFFFF;--ink:${hs(38,12)};--ink-fg:#FFFFFF;--shadow:0 6px 24px hsl(${h} 40% 30% / .09);--shadow2:0 2px 10px hsl(${h} 40% 30% / .08);--fabsh:hsl(${h} 50% 30% / .4)`;
  const D=`--bg:${hs(30,8)};--surface:${hs(26,12)};--surface2:${hs(24,17)};--fg:${hs(40,94)};--muted:${hs(14,66)};--line:${hs(20,23)};--accent:${pl[4]};--accent-fg:${hs(40,9)};--ink:${hs(40,94)};--ink-fg:${hs(40,9)};--shadow:0 6px 24px rgba(0,0,0,.4);--shadow2:0 2px 10px rgba(0,0,0,.35);--fabsh:rgba(0,0,0,.45);color-scheme:dark`;
- return `:root{${L}}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${D}}}:root[data-theme="dark"]{${D}}.fab{box-shadow:0 8px 24px var(--fabsh,rgba(52,32,140,.4))}`}
+ return `:root:root{${L}}@media (prefers-color-scheme: dark){:root:root:not([data-theme="light"]){${D}}}:root:root[data-theme="dark"]{${D}}body .fab{box-shadow:0 8px 24px var(--fabsh,rgba(52,32,140,.4))}`}
 function applyPal(){let pl=PALS.find(x=>x[0]===S.palette);if(!pl||pl[2]==null)pl=null;let el=document.getElementById('palstyle');
  if(!pl){if(el)el.remove();return}
  if(!el){el=document.createElement('style');el.id='palstyle'}
- const css=palCSS(pl);if(el.textContent!==css)el.textContent=css;document.head.appendChild(el)}
+ const css=palCSS(pl);if(el.textContent!==css)el.textContent=css;(document.body||document.head).appendChild(el)}
 function vPal(){return `<h3>Color theme</h3><p class="note">Changes the accent and background tint. Light and dark still follow your device. The format colors for books, films, TV, music and podcasts stay the same.</p><div class="row" role="group" aria-label="Color theme">${PALS.map(x=>`<button class="chip" aria-pressed="${(S.palette||'violet')===x[0]}" data-act="pal" data-v="${x[0]}"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${x[3]};border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);margin-right:6px;vertical-align:-1px"></span>${x[1]}</button>`).join('')}</div>`}
 function render(){
  applyPal();drawChrome(); const m=document.getElementById('main');
