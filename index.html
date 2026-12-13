@@ -327,6 +327,15 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:3px s
 .rclist{padding:12px!important;margin-top:8px;overflow-x:hidden!important;border-radius:18px!important}.rclist .card,.rclist .frow{min-width:0}.rclist h2{font-size:18px}
 .rclist .feed-list{grid-template-columns:minmax(0,1fr)!important}.rclist .card{max-width:100%;box-sizing:border-box}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
+/* Weekly summary card and notice. Colors come from the theme so every palette and light/dark mode works. */
+.wcard{background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#000));color:var(--accent-fg);border-radius:26px;padding:22px;display:grid;gap:10px;max-width:420px;box-shadow:var(--shadow)}
+.wcard .wtop{display:flex;justify-content:space-between;gap:10px;font:700 12px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.08em}
+.wcard .wbig{font:800 76px/1 var(--display,inherit)}.wcard .wsub{font-weight:600;font-size:18px;margin-top:-6px}.wcard .wcmp{font-size:14px;opacity:.9}
+.wcard .wcovs{display:flex;gap:8px}.wcard .wcovs .cover{width:64px;flex:none;border-radius:12px}
+.wcard .wlines{display:grid;gap:4px}.wcard b{font-weight:700}
+.wcard .badge{color:var(--accent-fg);border-color:currentColor;background:transparent}.wcard .wlines span{margin-right:6px}
+.wnote{display:grid;gap:8px;border:1px solid var(--accent)}
+.pnote{display:grid;gap:2px;max-width:360px;padding:12px 14px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);box-shadow:var(--shadow2)}.pnote .pn-app{font-size:11px;letter-spacing:.06em;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -739,6 +748,7 @@ function vAccount(){
  <div><b>${esc(A.name||'')}</b><div class="muted">@${esc(A.username||'')} · signed up with ${METHOD[A.method]||'—'}${A.created?' · '+esc(fd(A.created)):''}</div></div></div>
  <h3>Who can see your profile</h3>${o('private','Private','Only you.')}${o('friends','Friends only','Saved; friends aren’t built yet.')}${o('public','Public','Saved; public profiles aren’t built yet.')}
  <h3>Date format</h3><p class="note">Automatic follows your device’s region (month first in the US, day first in much of Europe). Times like “2h ago” stay relative.</p><label class="fld" style="max-width:320px">Show dates as<select id="datefmt"><option value="auto" ${(S.dateFmt||'auto')==='auto'?'selected':''}>Automatic (${esc(fd('2026-11-11').replace(/^/,''))} style)</option><option value="mdy" ${S.dateFmt==='mdy'?'selected':''}>Month/day/year</option><option value="dmy" ${S.dateFmt==='dmy'?'selected':''}>Day/month/year</option><option value="ymd" ${S.dateFmt==='ymd'?'selected':''}>Year-month-day</option></select></label>
+ ${vNotif()}
  ${vPal()}
  <h3>Celebration</h3><label class="inline"><input type="checkbox" id="celeb" ${S.celebrate===false?'':'checked'}> <span>Show a short confetti burst when I finish something. It stays off if your device is set to reduce motion (you get a plain “Finished” note instead).</span></label>
  <h3>Taste intro</h3><p class="note">Change the titles, genres and moods you picked. Your library and imports stay as they are.</p><button class="btn ghost" data-act="editprefs">Redo the taste intro</button>
@@ -1069,7 +1079,7 @@ function vRecs(){
  const ico=`<button class="roundbtn" style="margin-left:auto;flex:none" data-act="orgtoggle" aria-label="Organize Home" aria-expanded="false" title="Organize Home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>`;
  let secs=homeOrder().filter(k=>!h.hidden.includes(k)).map(k=>HOME_SECS.find(x=>x[0]===k)[2]()).join(''),placed=ui.orgOpen;
  if(!placed&&secs.indexOf('<section')===secs.indexOf('<section class="rail-sec">')&&secs.indexOf('<section')>=0){const k=secs.indexOf('</h2>');if(k>0){secs=secs.slice(0,k+5)+ico+secs.slice(k+5);placed=true}}
- return vOrganize()+`<div class="row"><button class="btn" data-act="tab" data-v="gen">Bored? Generate something to watch, read or hear</button>${placed?'':ico}</div>`+secs+(h.hidden.length&&!ui.orgOpen?`<p class="note">Hidden on Home: ${h.hidden.filter(k=>HOME_SECS.some(x=>x[0]===k)).map(k=>`${esc(HOME_SECS.find(x=>x[0]===k)[1])} <button class="linkbtn" data-act="homehide" data-v="${k}">Show</button>`).join(' · ')}</p>`:'');
+ return vOrganize()+vWeekNotice()+`<div class="row"><button class="btn" data-act="tab" data-v="gen">Bored? Generate something to watch, read or hear</button>${placed?'':ico}</div>`+secs+(h.hidden.length&&!ui.orgOpen?`<p class="note">Hidden on Home: ${h.hidden.filter(k=>HOME_SECS.some(x=>x[0]===k)).map(k=>`${esc(HOME_SECS.find(x=>x[0]===k)[1])} <button class="linkbtn" data-act="homehide" data-v="${k}">Show</button>`).join(' · ')}</p>`:'');
 }
 
 
@@ -1901,7 +1911,25 @@ function vProfile0(){
  ${blocked.length?`<section class="panel"><h3>Corrected by you</h3><div class="row">${blocked.map(t=>`<span class="row">${tn(t)} <button class="btn sm ghost" data-act="unblock" data-v="${t}">Undo</button></span>`).join('')}</div></section>`:''}`;
 }
 
-function periodRecs(){return S.records.filter(r=>r.date&&r.status!=='planned'&&(ui.period==='year'?r.date.startsWith('2026'):r.date.startsWith(ui.period)))}
+/* ---------- Weekly summary: the last 7 days, counted only from dated entries ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dAdd=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const wkRange=p=>{const t=today(),e=p==='prevweek'?dAdd(t,-7):t;return [dAdd(e,-6),e]};
+const wkShort=p=>{const [a,b]=wkRange(p),f=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});return f(a)+' – '+f(b)};
+const isWk=p=>p==='week'||p==='prevweek';
+const inWeek=(r,p)=>{const [a,b]=wkRange(p);return !!r.date&&r.status!=='planned'&&r.date>=a&&r.date<=b&&!!ITEM[r.itemId]};
+function weekData(p){const rs=S.records.filter(r=>inWeek(r,p));return {rs,done:rs.filter(r=>r.status==='done')}}
+function weekDue(){const n=S.notif||{},day=n.day==null?0:+n.day,[h,m]=(n.time||'18:00').split(':').map(Number),now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h||0,m||0);d.setDate(d.getDate()-((d.getDay()-day+7)%7));if(d>now)d.setDate(d.getDate()-7);return d}
+function weekSummaryText(){const {rs,done}=weekData('week');if(!rs.length)return null;const top=rs.filter(r=>r.rating!=null).sort((a,b)=>b.rating-a.rating)[0];return done.length+' title'+(done.length===1?'':'s')+' finished in the last 7 days'+(top?'. Top rated: '+ITEM[top.itemId].title+' ★'+top.rating:'')}
+function vWeekNotice(){if(!S.session||(S.notif&&S.notif.weekly===false))return '';const key=ymd(weekDue());if(S.weekSeen===key)return '';const t=weekSummaryText();if(!t)return '';
+ return `<section class="panel wnote" role="status"><div class="row between"><b>Your weekly summary is ready</b><button class="btn sm ghost" data-act="wkdismiss" aria-label="Dismiss the weekly summary notice">✕</button></div><p style="margin:0">${esc(t)}.</p><div class="row"><button class="btn sm" data-act="wkopen">See my weekly card</button></div><p class="note" style="margin:0">Simulated notification: it shows here because this prototype cannot send real alerts to a phone.</p></section>`}
+function vNotif(){const n=S.notif||{},DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ return `<h3>Notifications</h3><label class="inline"><input type="checkbox" id="nwk" ${n.weekly===false?'':'checked'}> <span>Weekly summary: a notice that your last 7 days are ready, with a shareable card. It is only sent if you logged something that week.</span></label>
+ <div class="row"><label>Day<select id="nday">${DAYS.map((d,i)=>`<option value="${i}" ${(n.day==null?0:+n.day)===i?'selected':''}>${d}</option>`).join('')}</select></label><label>Time<input type="time" id="ntime" value="${esc(n.time||'18:00')}"></label></div>
+ <p class="note">Simulated in this prototype: the notice appears on Home, not on your phone. A real version needs accounts, your permission, and a push service (Apple and Google notifications, or web push).</p>
+ <div class="row"><button class="btn sm ghost" data-act="ntest" aria-expanded="${!!ui.ntest}">${ui.ntest?'Hide sample notification':'Show a sample notification'}</button></div>${ui.ntest?vNotifSample():''}`}
+function vNotifSample(){const t=weekSummaryText();return `<div class="pnote" role="img" aria-label="Sample phone notification"><div class="pn-app">THROUGHLINE · now</div><b>Your weekly summary</b><div>${esc(t||'Nothing logged in the last 7 days, so a real build would not send a notification this week.')}</div></div>`}
+function periodRecs(){if(isWk(ui.period))return S.records.filter(r=>inWeek(r,ui.period));return S.records.filter(r=>r.date&&r.status!=='planned'&&(ui.period==='year'?r.date.startsWith('2026'):r.date.startsWith(ui.period)))}
 function celebrate(){if(S.celebrate===false)return;let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
  const el=document.createElement('div');el.className='celeb';el.setAttribute('aria-hidden','true');
  if(rm)el.innerHTML='<div class="cmsg">Finished ✓</div>';else{const cs=['--accent','--c-book','--c-film','--c-tv','--c-music','--c-pod'];el.innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:var(${cs[i%6]});animation-delay:${(Math.random()*.45).toFixed(2)}s;--dx:${(Math.random()*160-80)|0}px;--r:${(Math.random()*720-360)|0}deg"></i>`).join('')+'<div class="cmsg">Finished! 🎉</div>'}
@@ -1930,11 +1958,41 @@ function vPace(done,label){
   return h+'</div>'};
  return `<section class="panel"><h3>Pace</h3><p class="muted">How long each took, only for ones where you entered a start date. Books and series are kept separate because they are not comparable.</p><div class="grid">${card('book','Books','books')}${card('tv','TV series','series')}</div></section>`;
 }
+function vShareCard(label,done,rs,tiles,topTags){
+ const short=isWk(ui.period)?wkShort(ui.period):label.replace(' so far','');
+ const covs=done.slice().sort((a,b)=>(b.rating==null?-1:b.rating)-(a.rating==null?-1:a.rating)||(b.date||'').localeCompare(a.date||'')).slice(0,4);
+ const top=rs.filter(r=>r.rating!=null).sort((a,b)=>b.rating-a.rating||(b.date||'').localeCompare(a.date||''))[0];
+ let cmp='';if(ui.period==='week'){const pw=weekData('prevweek');if(pw.rs.length){const d=done.length-pw.done.length;cmp=d===0?'Same as the 7 days before ('+pw.done.length+')':(d>0?'+':'−')+Math.abs(d)+' vs the 7 days before ('+pw.done.length+')'}}
+ const lines=tiles.filter(t=>t[2]);
+ const sample=S.records.some(r=>r.source==='sample');
+ ui.wc={short,n:done.length,cmp,covers:covs.map(r=>r.itemId),lines:lines.map(t=>[t[0],t[1],t[2]]),top:top?[ITEM[top.itemId].title,top.rating]:null,tags:topTags.slice(0,3).map(t=>tn(t[0])),sample};
+ return `<div class="wcard" id="wcard"><div class="wtop"><span>THROUGHLINE</span><span>${esc(short)}</span></div>
+ <div class="wbig">${done.length}</div><div class="wsub">title${done.length===1?'':'s'} finished</div>${cmp?`<div class="wcmp">${esc(cmp)}</div>`:''}
+ ${covs.length?`<div class="wcovs">${covs.map(r=>coverEl(ITEM[r.itemId],{mini:1})).join('')}</div>`:''}
+ <div class="wlines">${lines.map(t=>`<div>${dot(t[0])}${esc(t[1])} <b>${t[2]}</b></div>`).join('')||'<div>Nothing finished in this period.</div>'}</div>
+ ${top?`<div class="wtopr">Top rated: <b>${esc(ITEM[top.itemId].title)}</b> ★ ${top.rating}</div>`:''}
+ ${topTags.length?`<div>Leaned toward: <b>${esc(topTags.slice(0,3).map(t=>tn(t[0])).join(', '))}</b></div>`:''}
+ ${sample?'<div class="badge sample" style="justify-self:start">Includes sample activity</div>':''}</div>`}
+async function wcImage(){const w=ui.wc,box=document.getElementById('sharebox');if(!w||!box)return;box.innerHTML='<p class="note">Making your image…</p>';
+ try{const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim()||'#5B3DF5',fg=cs.getPropertyValue('--accent-fg').trim()||'#fff';
+  x.fillStyle=acc;x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=fg;x.textBaseline='alphabetic';const F='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  x.font='700 34px '+F;x.fillText('THROUGHLINE',80,110);x.textAlign='right';x.fillText(w.short.toUpperCase(),W-80,110);x.textAlign='left';
+  x.font='800 300px '+F;x.fillText(String(w.n),72,400);x.font='600 56px '+F;x.fillText('title'+(w.n===1?'':'s')+' finished',80,480);
+  if(w.cmp){x.globalAlpha=.85;x.font='500 38px '+F;x.fillText(w.cmp,80,540);x.globalAlpha=1}
+  let y=600;const imgs=[];for(const id of w.covers){const u=S.covers[id]||BUILTIN[id]||'';if(!/^data:image/.test(u))continue;try{const im=new Image();im.src=u;await im.decode();imgs.push(im)}catch(e){}}
+  if(imgs.length){const sz=215,gap=22;imgs.forEach((im,i)=>{const px=80+i*(sz+gap);x.save();x.beginPath();x.roundRect?x.roundRect(px,y,sz,sz,28):x.rect(px,y,sz,sz);x.clip();const sc=Math.max(sz/im.width,sz/im.height),dw=im.width*sc,dh=im.height*sc;x.drawImage(im,px+(sz-dw)/2,y+(sz-dh)*.3,dw,dh);x.restore()});y+=sz+70}
+  x.font='500 44px '+F;const rows=w.lines.slice(0,5);rows.forEach(l=>{x.fillText(l[1]+':  '+l[2],80,y);y+=64});if(!rows.length){x.fillText('Nothing finished in this period.',80,y);y+=64}
+  y+=10;if(w.top){x.font='600 44px '+F;let t='Top rated: '+w.top[0]+'  ★ '+w.top[1];while(x.measureText(t).width>W-160&&t.length>12)t=t.slice(0,-2);x.fillText(t,80,y);y+=64}
+  if(w.tags.length){x.font='500 40px '+F;let t='Leaned toward: '+w.tags.join(', ');while(x.measureText(t).width>W-160&&t.length>12)t=t.slice(0,-2);x.fillText(t,80,y);y+=60}
+  x.globalAlpha=.8;x.font='500 30px '+F;x.fillText((w.sample?'Includes sample activity · ':'')+'Throughline prototype',80,H-70);x.globalAlpha=1;
+  const url=c.toDataURL('image/png');box.innerHTML='<img src="'+url+'" alt="Your recap card as an image" style="max-width:100%;border-radius:14px;display:block"><p class="note">Press and hold the image (phone) or right-click it (computer) to save or share. Some covers are left off if they are not stored in the app.</p>'}
+ catch(e){box.innerHTML='<p class="note">Could not make the image here. Use “Copy as text” instead.</p>'}}
 function vRecap(){
  const rs=periodRecs(), done=rs.filter(r=>r.status==='done');
  const cnt=t=>done.filter(r=>ITEM[r.itemId].type===t).length;
  const sum=(t,k)=>{const x=rs.filter(r=>ITEM[r.itemId].type===t&&r.detail&&r.detail[k]!=null);return x.length?x.reduce((a,r)=>a+Number(r.detail[k]),0):null};
- const label=ui.period==='year'?'2026 so far':new Date(ui.period+'-15').toLocaleString('en-US',{month:'long',year:'numeric'});
+ const label=isWk(ui.period)?(ui.period==='week'?'Last 7 days':'Previous 7 days')+' ('+wkShort(ui.period)+')':ui.period==='year'?'2026 so far':new Date(ui.period+'-15').toLocaleString('en-US',{month:'long',year:'numeric'});
  const months=[...new Set(S.records.filter(r=>r.date&&r.status!=='planned'&&r.date.startsWith('2026')).map(r=>r.date.slice(0,7)))].sort();
  const liked=rs.filter(r=>r.rating>=4), tagc={};
  liked.forEach(r=>ITEM[r.itemId].tags.filter(t=>grp(t)==='theme'||grp(t)==='setting').forEach(t=>tagc[t]=(tagc[t]||0)+1));
@@ -1975,7 +2033,7 @@ function vRecap(){
  const lines=[`My ${label} in entertainment (Throughline prototype)`,...tiles.filter(t=>t[2]).map(t=>`${t[1]}: ${t[2]}`),topTags.length?'Themes I rated highest: '+topTags.map(t=>tn(t[0])).join(', '):'',topRated[0]?`Top rated: ${ITEM[topRated[0].itemId].title} (${topRated[0].rating}/5)`:'',S.records.some(r=>r.source==='sample')?'Includes sample activity.':''].filter(Boolean);
  ui.share=lines.join('\n');
  return `<section class="panel"><div class="row between"><div><h2>Recap</h2><p class="muted">Only numbers your entries can support. Each format keeps its own unit.</p></div>
- <label>Period<select id="period"><option value="year" ${ui.period==='year'?'selected':''}>2026 so far</option>${months.map(m=>`<option value="${m}" ${ui.period===m?'selected':''}>${new Date(m+'-15').toLocaleString('en-US',{month:'long',year:'numeric'})}</option>`).join('')}</select></label></div>
+ <label>Period<select id="period"><option value="week" ${ui.period==='week'?'selected':''}>Last 7 days</option><option value="prevweek" ${ui.period==='prevweek'?'selected':''}>Previous 7 days</option><option value="year" ${ui.period==='year'?'selected':''}>2026 so far</option>${months.map(m=>`<option value="${m}" ${ui.period===m?'selected':''}>${new Date(m+'-15').toLocaleString('en-US',{month:'long',year:'numeric'})}</option>`).join('')}</select></label></div>
  <div class="tiles tiles5">${tiles.map(([t,l,n,x])=>`<button class="tile tilesm ${t}" data-act="rclist" data-v="${t}" aria-pressed="${ui.rcList===t}" aria-label="${l}: ${n}. ${ui.rcList===t?'Hide':'Show'} the list"><span class="note">${({book:'Books',film:'Films',tv:'TV',music:'Albums',pod:'Podcasts'})[t]}</span><span class="num">${n}</span><span class="seeall" aria-hidden="true">${ui.rcList===t?'▴':'▾'}</span></button>`).join('')}</div>
  ${ui.rcList?vRecapList(rs,(tiles.find(q=>q[0]===ui.rcList)||[])[3]):''}${rings}${chart}</section>
  <section class="panel"><div class="row between"><h3>Patterns</h3><label class="row" style="flex-wrap:nowrap">Show <select id="pat-fmt" style="width:auto"><option value="all" ${pf==='all'?'selected':''}>All formats</option>${TK.map(t=>`<option value="${t}" ${pf===t?'selected':''}>${TYPES[t].l}</option>`).join('')}</select></label></div>
@@ -1983,11 +2041,8 @@ function vRecap(){
  <div class="card"><h3>Most consumed</h3>${mostConsF.length?mostConsF.map(r=>`<div class="row between"><span>${dot(ITEM[r.itemId].type)}${esc(ITEM[r.itemId].title)}</span><b>${consTxt(r)}</b></div>`).join(''):'<span class="muted">No repeat or play counts logged in this period.</span>'}<span class="note">${pf==='all'?'One per format, because times finished and plays are different things.':'Within one format, so the counts are comparable.'} Counts only what you logged: press “Watch again” or “Read again”, or enter earlier times in the entry.</span></div></div>
  <p><b>Themes and settings among titles you rated 4+:</b> ${topTagsF.length?topTagsF.map(([t,n])=>`${tn(t)} (${n})`).join(', '):'<span class="muted">none yet</span>'}</p>${change}</section>
  ${vPace(done,label)}
- <section class="panel"><h3>Shareable card</h3>
- <div class="recap"><div class="mono muted">THROUGHLINE · ${esc(label.toUpperCase())}</div><div class="big">${done.length} titles finished</div>
- <div>${tiles.filter(t=>t[2]).map(t=>`<div class="row">${dot(t[0])}${t[1]}: <b>${t[2]}</b></div>`).join('')||'<span class="muted">Nothing finished in this period.</span>'}</div>
- ${topTags.length?`<div>Leaned toward: <b>${topTags.slice(0,3).map(t=>tn(t[0])).join(', ')}</b></div>`:''}${S.records.some(r=>r.source==='sample')?'<div class="badge sample" style="justify-self:start">Includes sample activity</div>':''}</div>
- <div class="row"><button class="btn" data-act="copyshare">Copy as text</button></div><div id="sharebox"></div></section>`;
+ <section class="panel"><h3>Shareable card</h3>${vShareCard(label,done,rs,tiles,topTags)}
+ <div class="row"><button class="btn" data-act="wcimg">Save as image</button><button class="btn ghost" data-act="copyshare">Copy as text</button></div><div id="sharebox"></div></section>`;
 }
 
 const attrSlider=(k,label,val)=>`<div class="attr"><label for="ar-${k}">${label}</label><div class="arow"><input type="range" class="slide attr-range" id="ar-${k}" data-k="${k}" min="0" max="5" step="0.5" value="${val==null?0:val}" aria-label="${label}"><output id="ao-${k}" class="muted">${val==null?'Not rated':val+' / 5'}</output><button type="button" class="btn sm ghost" data-act="aclear" data-v="${k}">Clear</button></div><input type="hidden" id="a-${k}" value="${val==null?'':val}"></div>`;
@@ -2550,6 +2605,10 @@ document.addEventListener('click',e=>{
   case'nfmundo':{const ch=ui.change;if(ch){S.dismissed=S.dismissed.filter(i=>i!==ch.id);S.notFor=(S.notFor||[]).filter(n=>n.id!==ch.id);ui.change=null;save()}break}
   case'finundo':{const f=ui.fin,r=f&&rec(f.id);if(r){r.status=f.prev.status;r.date=f.prev.date;r.detail=f.prev.detail;if(ui.qlog===f.id)ui.qlog=null;ui.addRating=null}ui.fin=null;save();break}
   case'finclose':ui.fin=null;break;
+  case'wkdismiss':S.weekSeen=ymd(weekDue());save();break;
+  case'wkopen':S.weekSeen=ymd(weekDue());ui.period='week';ui.rcList=null;ui.tab='recap';save();break;
+  case'ntest':ui.ntest=!ui.ntest;break;
+  case'wcimg':wcImage();return;
   case'mode':if(['system','light','dark'].includes(v)){S.mode=v;save()}break;
   case'pal':if(PALS.some(x=>x[0]===v)){S.palette=v;save()}break;
   case'chgclose':ui.change=null;break;
@@ -2631,6 +2690,9 @@ document.addEventListener('change',e=>{
  else if(t.id==='f-status'){const v=t.value,plan=v==='planned',fs=document.getElementById('f-started'),fd=document.getElementById('f-date');document.getElementById('w-started').hidden=plan;document.getElementById('w-date').hidden=plan;document.getElementById('l-date').textContent=v==='done'?'Date finished':v==='stopped'?'Date stopped':'Last activity';if(!plan){if(v==='progress'&&!fs.value)fs.value=today();fd.value=today()}}
  else if(t.id==='period'){ui.period=t.value;render()}
  else if(t.id==='mgoal'){S.monthGoal=Math.max(1,Math.min(99,+t.value||10));save();render()}
+ else if(t.id==='nwk'){S.notif=Object.assign({},S.notif,{weekly:t.checked});save();render()}
+ else if(t.id==='nday'){S.notif=Object.assign({},S.notif,{day:+t.value});save();render()}
+ else if(t.id==='ntime'){if(/^\d{2}:\d{2}$/.test(t.value)){S.notif=Object.assign({},S.notif,{time:t.value});save();render()}}
  else if(t.id==='autocov'){S.autoCovers=t.checked;save();if(t.checked){covOff=false;covSeen.clear()}render()}
  else if(t.id==='celeb'){S.celebrate=t.checked;save();render()}
  else if(t.id==='datefmt'){S.dateFmt=t.value;save();render()}
