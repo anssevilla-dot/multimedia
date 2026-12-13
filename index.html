@@ -613,8 +613,19 @@ function drawChrome(){
  document.getElementById('nav').innerHTML=(!S.session||!S.onboarded)?'':NAV.map(([k,l,leaves])=>`<button role="tab" aria-selected="${k==='more'?(!!ui.moreOpen||leaves.includes(ui.tab)):(leaves.includes(ui.tab)&&!ui.moreOpen)}" aria-expanded="${k==='more'?!!ui.moreOpen:'false'}" data-act="tab" data-v="${leaves[0]}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg><span>${l}</span></button>`).join('');
  drawStatus();{const gb=document.getElementById('gsbtn');if(gb)gb.hidden=!S.session||!S.onboarded}
 }
+/* Color themes: the default violet is the stylesheet itself; every other palette is generated from one hue and injected as an override. Accent shades are picked per palette so white (light mode) or dark (dark mode) text on buttons stays readable. */
+const PALS=[['violet','Violet',null,'#5B3DF5'],['ocean','Ocean',212,'#1F5FD1','#8FB8FF'],['teal','Teal',175,'#0B7A70','#5FD6C8'],['forest','Forest',140,'#26793F','#7FD49A'],['sunset','Sunset',18,'#C2410C','#FFA06B'],['rose','Rose',338,'#C21E56','#FF8FB3'],['graphite','Graphite',215,'#3A4553','#B8C2D0']];
+function palCSS(pl){const h=pl[2],g=pl[0]==='graphite'?.35:1,hs=(a,b,c)=>`hsl(${h},${Math.round(a*g)}%,${b}%)`;
+ const L=`--bg:${hs(35,96)};--surface:#FFFFFF;--surface2:${hs(28,92)};--fg:${hs(38,12)};--muted:${hs(14,40)};--line:${hs(24,86)};--accent:${pl[3]};--accent-fg:#FFFFFF;--ink:${hs(38,12)};--ink-fg:#FFFFFF;--shadow:0 6px 24px hsl(${h} 40% 30% / .09);--shadow2:0 2px 10px hsl(${h} 40% 30% / .08);--fabsh:hsl(${h} 50% 30% / .4)`;
+ const D=`--bg:${hs(30,8)};--surface:${hs(26,12)};--surface2:${hs(24,17)};--fg:${hs(40,94)};--muted:${hs(14,66)};--line:${hs(20,23)};--accent:${pl[4]};--accent-fg:${hs(40,9)};--ink:${hs(40,94)};--ink-fg:${hs(40,9)};--shadow:0 6px 24px rgba(0,0,0,.4);--shadow2:0 2px 10px rgba(0,0,0,.35);--fabsh:rgba(0,0,0,.45);color-scheme:dark`;
+ return `:root{${L}}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${D}}}:root[data-theme="dark"]{${D}}.fab{box-shadow:0 8px 24px var(--fabsh,rgba(52,32,140,.4))}`}
+function applyPal(){let pl=PALS.find(x=>x[0]===S.palette);if(!pl||pl[2]==null)pl=null;let el=document.getElementById('palstyle');
+ if(!pl){if(el)el.remove();return}
+ if(!el){el=document.createElement('style');el.id='palstyle'}
+ const css=palCSS(pl);if(el.textContent!==css)el.textContent=css;document.head.appendChild(el)}
+function vPal(){return `<h3>Color theme</h3><p class="note">Changes the accent and background tint. Light and dark still follow your device. The format colors for books, films, TV, music and podcasts stay the same.</p><div class="row" role="group" aria-label="Color theme">${PALS.map(x=>`<button class="chip" aria-pressed="${(S.palette||'violet')===x[0]}" data-act="pal" data-v="${x[0]}"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${x[3]};border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);margin-right:6px;vertical-align:-1px"></span>${x[1]}</button>`).join('')}</div>`}
 function render(){
- drawChrome(); const m=document.getElementById('main');
+ applyPal();drawChrome(); const m=document.getElementById('main');
  if(!S.session){m.innerHTML=vAuth();return}
  if(!S.onboarded){m.innerHTML=vIntro();return}
  const pnS=document.querySelector('.plnew'),pnT=pnS?pnS.scrollTop:0;const sc={};m.querySelectorAll&&m.querySelectorAll('[data-rail]').forEach(e=>sc[e.dataset.rail]=e.scrollLeft);
@@ -718,6 +729,7 @@ function vAccount(){
  <div><b>${esc(A.name||'')}</b><div class="muted">@${esc(A.username||'')} · signed up with ${METHOD[A.method]||'—'}${A.created?' · '+esc(fd(A.created)):''}</div></div></div>
  <h3>Who can see your profile</h3>${o('private','Private','Only you.')}${o('friends','Friends only','Saved; friends aren’t built yet.')}${o('public','Public','Saved; public profiles aren’t built yet.')}
  <h3>Date format</h3><p class="note">Automatic follows your device’s region (month first in the US, day first in much of Europe). Times like “2h ago” stay relative.</p><label class="fld" style="max-width:320px">Show dates as<select id="datefmt"><option value="auto" ${(S.dateFmt||'auto')==='auto'?'selected':''}>Automatic (${esc(fd('2026-11-11').replace(/^/,''))} style)</option><option value="mdy" ${S.dateFmt==='mdy'?'selected':''}>Month/day/year</option><option value="dmy" ${S.dateFmt==='dmy'?'selected':''}>Day/month/year</option><option value="ymd" ${S.dateFmt==='ymd'?'selected':''}>Year-month-day</option></select></label>
+ ${vPal()}
  <h3>Celebration</h3><label class="inline"><input type="checkbox" id="celeb" ${S.celebrate===false?'':'checked'}> <span>Show a short confetti burst when I finish something. It stays off if your device is set to reduce motion (you get a plain “Finished” note instead).</span></label>
  <h3>Taste intro</h3><p class="note">Change the titles, genres and moods you picked. Your library and imports stay as they are.</p><button class="btn ghost" data-act="editprefs">Redo the taste intro</button>
  <h3>Log out, replay or delete</h3><p class="note">Replaying clears the account and your taste picks so you can walk through sign-up and the taste intro again; your library and imports stay. Logging out keeps your data in this browser. Deleting removes the account, library, taste picks and imported data from this browser; there is nothing on a server to delete.</p>
@@ -2501,6 +2513,7 @@ document.addEventListener('click',e=>{
   case'nfmundo':{const ch=ui.change;if(ch){S.dismissed=S.dismissed.filter(i=>i!==ch.id);S.notFor=(S.notFor||[]).filter(n=>n.id!==ch.id);ui.change=null;save()}break}
   case'finundo':{const f=ui.fin,r=f&&rec(f.id);if(r){r.status=f.prev.status;r.date=f.prev.date;r.detail=f.prev.detail;if(ui.qlog===f.id)ui.qlog=null;ui.addRating=null}ui.fin=null;save();break}
   case'finclose':ui.fin=null;break;
+  case'pal':if(PALS.some(x=>x[0]===v)){S.palette=v;save()}break;
   case'chgclose':ui.change=null;break;
   case'nfmremove':{S.notFor=(S.notFor||[]).filter(n=>n.id!==v);S.dismissed=S.dismissed.filter(i=>i!==v);save();break}
   case'logthis':ui.add=false;ui.qlog=v;ui.editing=null;ui.pick=null;break;
