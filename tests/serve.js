@@ -30,7 +30,9 @@ http
         res.writeHead(404).end('Not found');
         return;
       }
-      res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+      res.writeHead(200, {
+        'Content-Type': types[path.extname(file)] || 'application/octet-stream',
+      });
       res.end(data);
     });
   })

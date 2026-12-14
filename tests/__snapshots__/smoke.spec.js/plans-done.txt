@@ -1,0 +1,11 @@
+Library
+Lists
+Plans
+Plans
+
+Friends and clubs in plans are simulated sample data.
+
+Active (1)
+Completed (0)
+
+No completed plans yet. When you finish one it moves here.

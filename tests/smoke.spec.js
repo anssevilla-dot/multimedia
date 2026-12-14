@@ -105,3 +105,33 @@ test('data persists after reload', async ({ page }) => {
   expect(await page.locator('#main').innerText()).toBe(before);
   expect(errors).toEqual([]);
 });
+
+test('title page, imports and plans render as before', async ({ page }) => {
+  const errors = await prepare(page);
+  await signUpWithSampleData(page);
+  const snap = async (name) =>
+    expect(await page.locator('#main').innerText(), name).toMatchSnapshot(`${name}.txt`);
+
+  await openScreen(page, 'recs');
+  await page.locator('#main [data-act="open"]').first().click();
+  await snap('title-detail');
+
+  await openScreen(page, 'data');
+  for (const sample of ['samplecsv', 'samplegr', 'samplenf', 'samplesp']) {
+    await act(page, sample);
+    await page.clock.runFor(3000);
+  }
+  await snap('data-after-imports');
+  await openScreen(page, 'library');
+  await snap('library-after-imports');
+
+  await openScreen(page, 'plans');
+  await act(page, 'plexp', 'p_clubsample');
+  await snap('plan-expanded');
+  await act(page, 'plview', 'done');
+  await snap('plans-done');
+  await act(page, 'plview', 'active');
+  await act(page, 'plnew');
+  await snap('plan-new');
+  expect(errors).toEqual([]);
+});

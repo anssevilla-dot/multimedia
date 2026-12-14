@@ -1,20 +1,55 @@
-<meta charset="utf-8">
+<meta charset="utf-8" />
 <title>Throughline</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/redesign.css">
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/redesign.css" />
 
 <div class="wrap">
-<header>
-  <div class="brand"><span class="logo" aria-hidden="true"><i></i></span><div><h1>Throughline</h1><div class="muted" style="font-size:14px">Track what you love, understand your taste, and discover what comes next, across entertainment.</div></div></div>
-  <div class="row" style="gap:10px;align-items:center"><button class="btn sm gsb" id="gsbtn" data-act="gsopen" hidden aria-label="Search, log or save a title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search</span></button><div class="proto" id="savestate"></div></div>
-</header>
-<div class="banner" id="banner"></div>
-<nav id="nav" role="tablist"></nav>
-<main id="main"></main>
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i></span>
+      <div>
+        <h1>Throughline</h1>
+        <div class="muted" style="font-size: 14px">
+          Track what you love, understand your taste, and discover what comes next, across
+          entertainment.
+        </div>
+      </div>
+    </div>
+    <div class="row" style="gap: 10px; align-items: center">
+      <button
+        class="btn sm gsb"
+        id="gsbtn"
+        data-act="gsopen"
+        hidden
+        aria-label="Search, log or save a title"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4-4" /></svg
+        ><span>Search</span>
+      </button>
+      <div class="proto" id="savestate"></div>
+    </div>
+  </header>
+  <div class="banner" id="banner"></div>
+  <nav id="nav" role="tablist"></nav>
+  <main id="main"></main>
 </div>
 
 <script src="js/util.js"></script>

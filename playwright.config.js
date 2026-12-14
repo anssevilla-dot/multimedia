@@ -5,6 +5,8 @@ const PORT = 4173;
 
 module.exports = defineConfig({
   testDir: 'tests',
+  // Text snapshots are the same on every OS, so keep one copy without a platform suffix.
+  snapshotPathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',

@@ -1,0 +1,69 @@
+Your taste
+Data & sources
+Account
+Connections and imports
+
+Past activity and current activity are handled separately, the way stats.fm does it: history comes from a file you request, and new plays come from a live connection. This prototype never contacts Spotify, Netflix or any other service, so the live parts are simulated and labeled.
+
+Spotify
+Not connected
+
+Past listening: request “Extended streaming history” from your Spotify privacy page, then upload the JSON files here (you can pick several at once). This part is real and works on your own file. Only albums in the sample catalog are matched. A play is counted when 30 seconds or more were played; that threshold is my assumption, because Spotify’s page does not define what counts as a play.
+
+Choose files
+✓ Imported: sample file · 2026-12-14 (sample)
+Use a sample file instead
+
+Current listening: a real connection reads the Spotify API’s recently-played list, which returns at most the last 50 tracks, so an app has to check on a schedule and remember what it already counted. stats.fm says it refreshes about every 100 minutes after your first import. Under Spotify’s 2026 rules, a new app in Development Mode serves 5 named users and its owner needs Premium; wider access needs Spotify’s approval. So this button is a simulation.
+
+Connect Spotify (simulated)
+Netflix file import works
+
+Netflix closed its public API in 2014 and offers no official connection for apps. What exists is the viewing-activity file you download from your own account (Account → Viewing activity → Download all). It records that something was played, not whether you finished it or liked it, so imported shows arrive as “Watching” with no rating. Column names vary between exports; this reads Title plus a date column.
+
+Choose file
+✓ Imported: sample file · 2026-12-14 (sample)
+Use a sample file instead
+Letterboxd export file works
+
+In Letterboxd, Settings → Data → Export, then upload ratings.csv or diary.csv. Letterboxd has no public API yet (developers with a specific project can email them to ask for beta access), so the file is the route for now. Expected columns: Date, Name, Year, Rating.
+
+Choose file
+✓ Imported: sample file · 2026-12-14 (sample)
+Use a sample file instead
+Goodreads export file works
+
+Goodreads retired its API in 2020, so the file is the route. On the Goodreads website (desktop): My Books → Import and export → Export Library, then upload the CSV. Goodreads’ terms exclude automated data gathering, so this prototype does not read profile pages or links. Columns used: Title, Author, My Rating, Date Read, Exclusive Shelf. Those names are from memory and from a third-party guide, so check them against a real export. Ratings of 0 mean “not rated.”
+
+Choose file
+✓ Imported: sample file · 2026-12-14 (sample)
+Use a sample file instead
+YouTube
+Not available in this prototype
+
+Google offers an official sign-in for YouTube, where you approve access on Google’s own page and this app never sees your password. Using it needs a Google developer project, a small server to keep the secret key private, and probably Google’s app review (I have not read their requirements). None of that exists here, so there is no button to press.
+
+More services, coming later Kindle, Audible, Libby, HBO Max, Peacock
+What a real live Spotify connection takes
+Spotify file read: 43 rows
+Currents: 15 new plays.
+In Rainbows: 7 new plays.
+the record: 8 new plays.
+Folklore: 5 new plays.
+1 plays under 30 seconds were skipped.
+1 podcast episode rows were skipped; Spotify’s file lists them separately and this prototype tracks albums only.
+6 plays were from albums outside the sample catalog (for example Some Album Not In The Sample Catalog · Another Artist). The older one-year history file has no album names, so it cannot be matched to albums.
+Where your data came from
+Source	Entries
+Sample activity	20
+Entered by you	0
+Imported file	9
+Simulated import	0
+
+Every entry shows its source in the Library, where you can edit or remove it. Matching rules: one entry per title; every imported play or row has a key, so importing the same file twice adds nothing; if you already typed plays or episodes yourself, your number is kept and the import is not added on top.
+
+Delete sample activity
+Delete imported and simulated data
+Delete everything and start over
+
+Disconnecting stops future syncing and keeps what was already imported. “Delete imported and simulated data” removes it, including plays and episodes merged into other entries.

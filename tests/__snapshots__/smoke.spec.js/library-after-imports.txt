@@ -1,0 +1,348 @@
+Library
+Lists
+Plans
+Your library
+Select
+Add something
+All formats
+Books
+Films
+TV
+Music
+Podcasts
+Any status
+Planned
+In progress
+Finished
+Did not finish
+
+Each entry shows where it came from. One entry per title in this prototype, so a title can never be counted twice.
+
+TV show
+Sample activity
+Bridgerton
+Chris Van Dusen · 2020
+Watching
+No rating
+Add rating
+On: Netflix · Episodes you logged: 6
+Started 11/1/2026 · Last activity 11/7/2026
+Edit
+Remove
+TV show
+Sample activity
+Only Murders in the Building
+Steve Martin and John Hoffman · 2021
+Watching
+No rating
+Add rating
+On: Hulu · Episodes you logged: 14
+Started 10/20/2026 · Last activity 11/5/2026
+Edit
+Remove
+TV show
+Sample activity
+Severance
+Dan Erickson · 2022
+Watching
+No rating
+Add rating
+On: Apple TV+ · Episodes you logged: 9
+Started 10/12/2026 · Last activity 11/1/2026
+Edit
+Remove
+Book
+Imported file · SAMPLE file (merged)
+Station Eleven
+Emily St. John Mandel · 2014
+Reading
+★ 4 / 5
+Format: Print · On: Library or print
+Started 10/10/2026 · Last activity 10/28/2026
+Edit
+Remove
+Film
+Imported file · SAMPLE file (merged)
+Past Lives
+Celine Song · 2023
+Watched
+★ 4.5 / 5
+Watched 1 time
+Finished 10/20/2026
+Watch again
+Edit
+Remove
+TV show
+Imported file · SAMPLE file
+Tiger King
+Unknown ·
+Finished
+No rating
+Add rating
+Watched 1 time
+On: Netflix · Episodes in Netflix file: 1
+Started 10/14/2026 · Finished 10/14/2026
+Watched in same day
+Watch again
+Edit
+Remove
+Album
+Imported file · SAMPLE file
+the record
+boygenius · 2023
+Listened
+No rating
+Add rating
+On: Spotify · Plays (from Spotify data): 8 · about 0.5 h in file
+Finished 10/11/2026
+Edit
+Remove
+Album
+Sample activity
+Currents
+Tame Impala · 2015
+Listened
+★ 3 / 5
+Plays (from Spotify data): 15 · about 1.2 h in file
+Finished 10/9/2026
+Edit
+Remove
+Album
+Imported file · SAMPLE file
+In Rainbows
+Radiohead · 2007
+Listened
+No rating
+Add rating
+On: Spotify · Plays (from Spotify data): 7 · about 0.5 h in file
+Finished 10/9/2026
+Edit
+Remove
+Album
+Imported file · SAMPLE file
+Folklore
+Taylor Swift · 2020
+Listened
+No rating
+Add rating
+On: Spotify · Plays (from Spotify data): 5 · about 0.3 h in file
+Finished 10/9/2026
+Edit
+Remove
+TV show
+Sample activity
+Fleabag
+Phoebe Waller-Bridge · 2016
+Finished
+★ 4.5 / 5
+Watched 1 time
+Episodes you logged: 12
+Finished 10/5/2026
+Watch again
+Edit
+Remove
+Film
+Imported file · SAMPLE file
+The Grand Budapest Hotel
+Wes Anderson · 2014
+Watched
+★ 4.25 / 5
+Watched 1 time
+Finished 9/12/2026
+Watch again
+Edit
+Remove
+Film
+Sample activity
+Everything Everywhere All at Once
+Daniel Kwan and Daniel Scheinert · 2022
+Watched
+★ 3 / 5
+Watched 1 time
+Finished 9/3/2026
+Watch again
+Edit
+Remove
+TV show
+Sample activity
+Stranger Things
+The Duffer Brothers · 2016
+Finished
+★ 4 / 5
+Watched 1 time
+Episodes you logged: 34
+Finished 8/20/2026
+Watch again
+Edit
+Remove
+Album
+Sample activity
+Rumours
+Fleetwood Mac · 1977
+Listened
+★ 3.5 / 5
+Plays (your entry): 4
+Finished 8/11/2026
+Edit
+Remove
+Film
+Imported file · SAMPLE file
+Parasite
+Unknown · 2019
+Watched
+★ 5 / 5
+Watched 1 time
+Finished 8/2/2026
+Watch again
+Edit
+Remove
+TV show
+Sample activity
+Freaks and Geeks
+Paul Feig · 1999
+Finished
+★ 5 / 5
+Watched 1 time
+Episodes you logged: 18
+Finished 7/30/2026
+Watch again
+Edit
+Remove
+Podcast
+Sample activity
+Radiolab
+Jad Abumrad and Robert Krulwich · 2002
+Did not finish
+★ 2 / 5
+Episodes you logged: 2
+Did not finish 7/9/2026
+Edit
+Remove
+Book
+Sample activity
+The Secret History
+Donna Tartt · 1992
+Finished
+★ 3.5 / 5
+Read 1 time
+Format: Audiobook
+Finished 6/14/2026
+Read again
+Edit
+Remove
+Podcast
+Sample activity
+Heavyweight
+Jonathan Goldstein · 2016
+Finished or caught up
+★ 5 / 5
+Listened to 1 time
+Episodes you logged: 12
+Finished 6/2/2026
+Listen again
+Edit
+Remove
+Film
+Sample activity
+Arrival
+Denis Villeneuve · 2016
+Watched
+★ 4 / 5
+Watched 1 time
+Finished 5/22/2026
+Past ratings (1)
+Watch again
+Edit
+Remove
+Album
+Sample activity
+Punisher
+Phoebe Bridgers · 2020
+Listened
+★ 4.5 / 5
+Plays (your entry): 9
+Finished 5/8/2026
+Edit
+Remove
+Book
+Imported file · SAMPLE file
+Some Book Not In The Sample Catalog
+Someone ·
+Finished
+★ 3 / 5
+Read 1 time
+Finished 5/1/2026
+Read again
+Edit
+Remove
+Podcast
+Sample activity
+This American Life
+Ira Glass · 1995
+Finished or caught up
+★ 3.5 / 5
+Listened to 1 time
+Episodes you logged: 20
+Finished 4/15/2026
+Listen again
+Edit
+Remove
+Book
+Sample activity
+Normal People
+Sally Rooney · 2018
+Finished
+★ 4 / 5
+Read 2 times
+Format: E-book
+Started 3/30/2026 · Finished 4/2/2026
+How long each time took (2)
+Past ratings (1)
+Read again
+Edit
+Remove
+Album
+Sample activity
+Carrie & Lowell
+Sufjan Stevens · 2015
+Listened
+★ 5 / 5
+Plays (your entry): 14
+Finished 3/20/2026
+Edit
+Remove
+Film
+Sample activity
+Lady Bird
+Greta Gerwig · 2017
+Watched
+★ 4.5 / 5
+Watched 1 time
+Finished 3/7/2026
+Watch again
+Edit
+Remove
+Book
+Sample activity
+Never Let Me Go
+Kazuo Ishiguro · 2005
+Finished
+★ 5 / 5
+Read 1 time
+Format: Print
+Started 2/3/2026 · Finished 2/10/2026
+Read in 7 days
+Read again
+Edit
+Remove
+Film
+Sample activity
+Stand by Me
+Rob Reiner · 1986
+Watched
+★ 5 / 5
+Watched 1 time
+Finished 1/18/2026
+Watch again
+Edit
+Remove
