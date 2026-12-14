@@ -1,0 +1,80 @@
+Your taste
+Data & sources
+Account
+Your taste
+
+Built from what you told us, what you rated, and what you said stood out. Three kinds of conclusion are kept apart.
+
+Edit what I told you
+You told us
+Pattern · 3+ titles
+Early signal · 1–2 titles, treat as a guess
+All formats
+Books
+Films
+TV
+Music
+Podcasts
+Leaning toward
+
+Longer bar means a stronger lean, based on your ratings. Bars are relative to your strongest tag, not a percentage.
+
+friendship
+Pattern
+theme
+Based on 9 titles ›
+warm
+Pattern
+mood
+Based on 8 titles ›
+memory
+Pattern
+theme
+Based on 5 titles ›
+nostalgia
+Pattern
+theme
+Based on 4 titles ›
+comedy
+Pattern
+genre
+Based on 5 titles ›
+drama
+Pattern
+genre
+Based on 10 titles ›
+loss
+Pattern
+theme
+Based on 7 titles ›
+funny
+Pattern
+mood
+Based on 6 titles ›
+melancholy
+Pattern
+mood
+Based on 5 titles ›
+family
+Pattern
+theme
+Based on 5 titles ›
+Mood by format
+
+Kept separate on purpose: what you want from music may differ from what you want from films.
+
+ Books
+melancholy
+2 liked titles ›
+ TV
+funny
+3 liked titles ›
+ Podcasts
+funny
+2 liked titles ›
+ Films
+warm
+2 liked titles ›
+ Music
+melancholy
+2 liked titles ›

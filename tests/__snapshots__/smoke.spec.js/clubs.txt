@@ -1,0 +1,87 @@
+Clubs
+
+Clubs are simulated in this prototype. Members, club activity and progress are invented sample data. Real clubs would need accounts, invitations and privacy controls. One person can own several clubs, and a plan belongs to one club.
+
+Gilmore Girls Club
+
+Owned by Maya (simulated). 4 members: you, Maya, Theo, Priya. Private
+
+What we're on
+Gilmore Girls TV show
+Join plan
+Up next
+Little Women Book
+Start a plan
+Little Women (2019) Film
+Start a plan
+
+Only the owner changes the picks. You can start your own plan from any of them.
+
+Plans in this club: Gilmore Girls
+
+Club chat placeholder, not built
+Share link
+Leave club
+Start a club
+Club name
+Create club
+Discover clubs
+
+Sample public clubs, all invented. Joining is simulated and saved only in this browser. Search by title, genre or club name.
+
+Search
+Sunday Page-Turners
+sample
+
+Run by Jonah · 48 members
+
+Slow reads and cozy classics.
+
+Watching or reading now: Little Women
+Up next: Pride and Prejudice
+
+Join
+Prestige TV Night
+sample
+
+Run by Priya · 112 members
+
+One drama at a time, weekly episodes.
+
+Watching or reading now: Severance, Fleabag
+Up next: The Bear
+
+Join
+Dystopia Book Club
+sample
+
+Run by Sam · 31 members
+
+Hunger Games and beyond.
+
+Watching or reading now: The Hunger Games
+Up next: Station Eleven
+
+Join
+Film Friday
+sample
+
+Run by Theo · 76 members
+
+A film a week, any genre.
+
+Watching or reading now: Past Lives
+Up next: Before Sunrise, Arrival
+
+Join
+Podcast Commuters
+sample
+
+Run by Maya · 23 members
+
+Shows to catch on the way to work.
+
+Watching or reading now: Heavyweight
+Up next: Song Exploder
+
+Join
