@@ -65,7 +65,7 @@ async function wcImage(){const w=ui.wc,box=document.getElementById('sharebox');i
   x.font='700 34px '+F;x.fillText('THROUGHLINE',80,110);x.textAlign='right';x.fillText(w.short.toUpperCase(),W-80,110);x.textAlign='left';
   x.font='800 300px '+F;x.fillText(String(w.n),72,400);x.font='600 56px '+F;x.fillText('title'+(w.n===1?'':'s')+' finished',80,480);
   if(w.cmp){x.globalAlpha=.85;x.font='500 38px '+F;x.fillText(w.cmp,80,540);x.globalAlpha=1}
-  let y=600;const imgs=[];for(const id of w.covers){const u=S.covers[id]||BUILTIN[id]||'';if(!/^data:image/.test(u))continue;try{const im=new Image();im.src=u;await im.decode();imgs.push(im)}catch(e){}}
+  let y=600;const imgs=[];for(const id of w.covers){const u=S.covers[id]||BUILTIN[id]||'';if(!/^(data:image|covers\/)/.test(u))continue;try{const im=new Image();im.src=u;await im.decode();imgs.push(im)}catch(e){}}
   if(imgs.length){const sz=215,gap=22;imgs.forEach((im,i)=>{const px=80+i*(sz+gap);x.save();x.beginPath();x.roundRect?x.roundRect(px,y,sz,sz,28):x.rect(px,y,sz,sz);x.clip();const sc=Math.max(sz/im.width,sz/im.height),dw=im.width*sc,dh=im.height*sc;x.drawImage(im,px+(sz-dw)/2,y+(sz-dh)*.3,dw,dh);x.restore()});y+=sz+70}
   x.font='500 44px '+F;const rows=w.lines.slice(0,5);rows.forEach(l=>{x.fillText(l[1]+':  '+l[2],80,y);y+=64});if(!rows.length){x.fillText('Nothing finished in this period.',80,y);y+=64}
   y+=10;if(w.top){x.font='600 44px '+F;let t='Top rated: '+w.top[0]+'  ★ '+w.top[1];while(x.measureText(t).width>W-160&&t.length>12)t=t.slice(0,-2);x.fillText(t,80,y);y+=64}
