@@ -1,0 +1,72 @@
+Your taste
+Data & sources
+Account
+Your account
+
+Simulated for this prototype: it lives in this browser only, with no server and no real Google, Apple or email sign-in.
+
+S
+smoketest
+@smoketest · signed up with Google · 12/14/2026
+Who can see your profile
+Private Only you.
+Friends only Saved; friends aren’t built yet.
+Public Saved; public profiles aren’t built yet.
+Date format
+
+Automatic follows your device’s region (month first in the US, day first in much of Europe). Times like “2h ago” stay relative.
+
+Show dates as
+Automatic (11/11/2026 style)
+Month/day/year
+Day/month/year
+Year-month-day
+Notifications
+Weekly summary: a notice that your last 7 days are ready, with a shareable card. It is only sent if you logged something that week.
+Day
+Sunday
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Time
+
+Simulated in this prototype: the notice appears on Home, not on your phone. A real version needs accounts, your permission, and a push service (Apple and Google notifications, or web push).
+
+Show a sample notification
+Appearance
+
+Match device follows your phone or computer’s light and dark setting.
+
+Match device
+Light
+Dark
+Cover art
+Look up cover art online. Only the title and creator are sent, to Open Library (books) and Apple’s public search (music, podcasts, films, TV), and only the image address is kept in this browser. Covers you upload yourself always win. Where the page can’t reach those sites, you’ll see the plain title tiles. Most demo titles also ship with a stored cover from Open Library (books) and Wikipedia (film, TV and album posters); the artwork belongs to its publishers, studios and labels and is shown here for demonstration only.
+Color theme
+
+Changes the accent and background tint, in light and dark. The format colors for books, films, TV, music and podcasts stay the same.
+
+Violet
+Ocean
+Teal
+Forest
+Sunset
+Rose
+Graphite
+Celebration
+Show a short confetti burst when I finish something. It stays off if your device is set to reduce motion (you get a plain “Finished” note instead).
+Taste intro
+
+Change the titles, genres and moods you picked. Your library and imports stay as they are.
+
+Redo the taste intro
+Log out, replay or delete
+
+Replaying clears the account and your taste picks so you can walk through sign-up and the taste intro again; your library and imports stay. Logging out keeps your data in this browser. Deleting removes the account, library, taste picks and imported data from this browser; there is nothing on a server to delete.
+
+Replay sign-up and intro
+Log out
+Delete my account and data

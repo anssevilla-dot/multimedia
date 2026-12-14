@@ -1,0 +1,15 @@
+{
+  "name": "throughline",
+  "private": true,
+  "description": "Throughline prototype: a static browser app served as-is by GitHub Pages. These packages are for development only (tests, lint, formatting).",
+  "scripts": {
+    "serve": "node tests/serve.js",
+    "test": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
