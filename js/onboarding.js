@@ -159,7 +159,7 @@ function vAuth() {
    <p class="note">Want to try the sign-up screens again? Starting over deletes this browser’s library and taste.</p>
    <button class="btn ghost sm" data-act="replay">Replay sign-up and intro (keeps your library)</button> <button class="btn danger sm" data-act="delacct">${ui.confirm === 'delacct' ? 'Click again to confirm' : 'Delete this account and start over'}</button>`;
     } else {
-      h = `<h2>Create your account</h2><p class="muted">Track what you love, understand your taste, and discover what comes next, across entertainment. New accounts are private by default.</p>
+      h = `<div class="brand"><span class="logo" aria-hidden="true"><i></i></span><h1>Throughline</h1></div><h2>Create your account</h2><p class="muted">Track what you love, understand your taste, and discover what comes next, across entertainment. New accounts are private by default.</p>
    <div class="stack"><button class="btn" data-act="auprov" data-v="google">Continue with Google</button><button class="btn" data-act="auprov" data-v="apple">Continue with Apple</button><button class="btn ghost" data-act="auemail">Continue with email</button></div>`;
     }
     h += `<p><button class="btn ghost sm" data-act="auhelp">Can’t get in?</button></p>${sim}`;
@@ -188,10 +188,19 @@ function vAuth() {
   <p class="note">The photo is shrunk and kept in this browser only.</p>
   <div class="row"><button class="btn" data-act="auprof">Continue</button>${back('username')}</div>`;
   } else if (a.step === 'privacy') {
-    const o = (v, t, d) =>
-      `<label class="inline"><input type="radio" name="priv" value="${v}" data-act="aupriv" ${a.privacy === v ? 'checked' : ''}> <span><b>${t}</b><br><span class="note">${d}</span></span></label>`;
-    h = `<p class="note">Step 4 of 4</p><h2>Who can see your profile?</h2><p class="muted">New accounts start private. You can change this later in Settings → Account.</p>
-  ${o('private', 'Private', 'Only you. This is the default.')}${o('friends', 'Friends only', 'Your choice is saved, but friends and followers aren’t built yet, so nobody else can see anything.')}${o('public', 'Public', 'Saved for later too: there are no public profiles in this prototype.')}
+    const opts = [
+      ['private', 'Private', 'Only you can see it.'],
+      [
+        'friends',
+        'Friends only',
+        'Saved for later: friends aren’t built yet, so nobody else can see anything.',
+      ],
+      ['public', 'Public', 'Saved for later: there are no public profiles in this prototype.'],
+    ];
+    const cur = opts.find((x) => x[0] === a.privacy) || opts[0];
+    h = `<p class="note">Step 4 of 4</p><h2>Who can see your profile?</h2>
+  <label class="fld">Profile visibility<select id="au-priv" aria-describedby="au-priv-msg">${opts.map(([v, t]) => `<option value="${v}" ${v === cur[0] ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+  <p class="note" id="au-priv-msg">${cur[2]} You can change this later in Settings.</p>
   <div class="row"><button class="btn" data-act="aucreate">Create account</button>${back('profile')}</div>${sim}`;
   } else if (a.step === 'help') {
     h = `<h2>Can’t get in?</h2>

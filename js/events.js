@@ -2218,8 +2218,9 @@ document.addEventListener('change', (e) => {
     render();
     return;
   }
-  if (t.dataset && t.dataset.act === 'aupriv') {
+  if (t.id === 'au-priv') {
     ui.au.privacy = t.value;
+    render();
     return;
   }
   if (t.dataset && t.dataset.act === 'rvpriv') {

@@ -57,13 +57,9 @@ body {
     ),
     var(--bg);
 }
-header {
-  align-items: center;
-  padding-block: 22px 12px;
-}
 .brand {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
 }
 .logo {
@@ -389,6 +385,11 @@ textarea:focus {
   );
   box-shadow: 0 8px 24px rgba(52, 32, 140, 0.4);
 }
+#fab {
+  width: 58px;
+  padding: 0;
+  justify-content: center;
+}
 pre.share {
   border: 0;
   background: var(--surface2);
@@ -405,25 +406,26 @@ details summary {
 .sheet-bg {
   backdrop-filter: blur(2px);
 }
-.brand {
-  flex: 1 1 340px;
-  min-width: 0;
-}
-header > .row {
-  flex: none;
-}
-.banner {
-  display: block;
-}
-.banner summary {
-  cursor: pointer;
-  color: var(--fg);
+.protonote {
+  margin-top: 16px;
   font-size: 13px;
+  color: var(--muted);
 }
-.banner .bnotes {
+.protonote summary {
+  cursor: pointer;
+}
+.protonote .bnotes {
   display: grid;
   gap: 4px;
   margin-top: 8px;
+}
+.btn.bored {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 /* v79: stop iOS auto-zoom on focus (inputs must be 16px), roomier sheets, compact taste tiles, comment bubbles */
 input,
@@ -591,11 +593,6 @@ button.tile:hover {
 #nav button .ic {
   display: none;
 }
-.gsb {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 .morelist {
   display: grid;
   gap: 8px;
@@ -691,15 +688,8 @@ button.ringcell:hover {
   main {
     padding-bottom: 110px;
   }
-  .gsb span {
-    display: none;
-  }
-  .gsb {
-    padding: 0;
-    width: 42px;
-    height: 42px;
-    justify-content: center;
-    border-radius: 50%;
+  .fab {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
 .roundbtn {
@@ -802,7 +792,7 @@ input[type='time']::-webkit-date-and-time-value {
     width: min(560px, 92vw);
     transform: translateX(-50%);
     bottom: auto;
-    top: 150px;
+    top: 90px;
     border-radius: 26px;
     animation: none;
   }
@@ -1078,4 +1068,7 @@ a.btn {
   font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--muted);
+}
+#nav:empty {
+  display: none;
 }
