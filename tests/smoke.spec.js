@@ -135,3 +135,30 @@ test('title page, imports and plans render as before', async ({ page }) => {
   await snap('plan-new');
   expect(errors).toEqual([]);
 });
+
+test('search finds titles by character and the Add menu logs them', async ({ page }) => {
+  const errors = await prepare(page);
+  await signUpWithSampleData(page);
+  await page.locator('#fab').click();
+  await page.fill('#gs-q', 'bella swan');
+  const results = page.locator('#gsResults');
+  await expect(results).toContainText('Twilight');
+  await expect(results).toContainText('Matches “Bella Swan”');
+
+  // Tap Add, then pick an option.
+  await page.locator('[data-add="b19"]').click();
+  await page.locator('#addmenu [data-act="addnow"]').click();
+  await expect(page.locator('#addmenu')).toHaveCount(0);
+  await expect(page.locator('[data-add="b19"]')).toHaveText('Reading ▾');
+
+  // Press and hold Add, slide to an option, let go.
+  const box = await page.locator('[data-add="f20"]').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.clock.runFor(400);
+  const item = await page.locator('#addmenu [data-act="adddone"]').boundingBox();
+  await page.mouse.move(item.x + item.width / 2, item.y + item.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('#f-status')).toHaveValue('done');
+  expect(errors).toEqual([]);
+});

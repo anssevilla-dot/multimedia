@@ -225,6 +225,9 @@ function vSeasonRail() {
     })
     .join('');
 }
+/* "I'm bored" lives in More: one tap to the generator, kept off Home so Home opens straight onto your titles. */
+const boredBtn = () =>
+  `<button class="btn bored" data-act="tab" data-v="gen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 3v4M17 5h4"/></svg>I’m bored, generate something</button>`;
 function vMoreSheet() {
   const IC = {
     clubs:
@@ -246,7 +249,7 @@ function vMoreSheet() {
     ['data', 'Data & sources'],
     ['account', 'Settings'],
   ];
-  return `<div class="more-bg" data-act="moreclose"></div><div class="moresheet" role="dialog" aria-label="More"><div class="moregrid">${items.map(([k, l]) => `<button class="moresq" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><span>${l}</span></button>`).join('')}</div></div>`;
+  return `<div class="more-bg" data-act="moreclose"></div><div class="moresheet" role="dialog" aria-label="More">${boredBtn()}<div class="moregrid">${items.map(([k, l]) => `<button class="moresq" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><span>${l}</span></button>`).join('')}</div>${vProtoNote()}</div>`;
 }
 function vMoreMenu() {
   const items = [
@@ -258,7 +261,7 @@ function vMoreMenu() {
     ['data', 'Data and sources', 'Imports, connections and deleting data'],
     ['account', 'Account and settings', 'Date format, privacy, celebration, sign out'],
   ];
-  return `<section class="panel"><h2>More</h2><div class="morelist">${items.map(([k, t, d]) => `<button class="morerow" data-act="tab" data-v="${k}"><b>${t}</b><span class="note">${d}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div></section>`;
+  return `<section class="panel"><h2>More</h2>${boredBtn()}<div class="morelist">${items.map(([k, t, d]) => `<button class="morerow" data-act="tab" data-v="${k}"><b>${t}</b><span class="note">${d}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>${vProtoNote()}</section>`;
 }
 function vMore() {
   const items = recs()
@@ -358,7 +361,7 @@ function vRecs() {
   return (
     vOrganize() +
     vWeekNotice() +
-    `<div class="row"><button class="btn" data-act="tab" data-v="gen">Bored? Generate something to watch, read or hear</button>${placed ? '' : ico}</div>` +
+    (placed ? '' : `<div class="row">${ico}</div>`) +
     secs +
     (h.hidden.length && !ui.orgOpen
       ? `<p class="note">Hidden on Home: ${h.hidden

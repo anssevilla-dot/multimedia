@@ -1,4 +1,3 @@
-Bored? Generate something to watch, read or hear
 Continue
 Everything you have in progress, from any service. Progress is what you log or import here; it is not synced from the services themselves.
 All formats
@@ -243,8 +242,10 @@ FILM
 Shares romance, historical, drama
 Log
 Save to list
-FILM
-Shares family, identity
+BOOK
+Twilight
+Stephenie Meyer
+Shares romance, family, identity
 Log
 Save to list
 ALBUM

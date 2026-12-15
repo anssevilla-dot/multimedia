@@ -46,18 +46,18 @@ const subNav = () => {
   if (g[2].length < 2) return '';
   return `<div class="row subnav" role="tablist" aria-label="${esc(g[1])} sections">${g[2].map((k) => `<button class="chip" role="tab" aria-selected="${ui.tab === k}" aria-pressed="${ui.tab === k}" data-act="tab" data-v="${k}">${SUBL[k]}${k === 'saved' && savedUnion().length ? ' (' + savedUnion().length + ')' : ''}</button>`).join('')}</div>`;
 };
+/* The only notice above the content: shown when the browser refuses storage, so nothing will be kept. */
 function drawStatus() {
-  document.getElementById('savestate').textContent = canSave
-    ? 'Changes saved in this browser only'
-    : 'Browser storage blocked: changes last until you close this page';
+  const bn = document.getElementById('banner');
+  bn.hidden = canSave;
+  bn.textContent = canSave ? '' : 'Browser storage blocked: changes last until you close this page';
+}
+/* What is real and what is simulated, shown at the foot of the More menu instead of above every page. */
+function vProtoNote() {
+  const hasSample = S.records.some((r) => r.source === 'sample' || r.source === 'simulated');
+  return `<details class="protonote"><summary><b>Prototype</b> · sample data · simulated sign-in</summary><div class="bnotes"><span>Sample catalog of ${CATALOG.length} well-known titles; the tags on them are demo labels I assigned.</span>${hasSample ? '<span><b>Sample activity</b> is loaded (marked on each entry). It is not a real person’s history.</span>' : ''}<span>Friends on Home are <b>invented sample accounts</b>. Social features are an idea to test, not a confirmed requirement.</span><span>Sign-in is simulated: no real account or outside service is contacted. Changes are saved in this browser only.</span></div></details>`;
 }
 function drawChrome() {
-  const hasSample = S.records.some((r) => r.source === 'sample' || r.source === 'simulated');
-  {
-    const bn = document.getElementById('banner'),
-      was = bn.querySelector('details') && bn.querySelector('details').open;
-    bn.innerHTML = `<details${was ? ' open' : ''}><summary><b>Prototype</b> · sample data · simulated sign-in <span class="note">(tap for details)</span></summary><div class="bnotes"><span><b>Prototype.</b> Sample catalog of ${CATALOG.length} well-known titles; the tags on them are demo labels I assigned.</span>${hasSample ? '<span><b>Sample activity</b> is loaded (marked on each entry). It is not a real person’s history.</span>' : ''}<span>Friends on Home are <b>invented sample accounts</b>. Social features are an idea to test, not a confirmed requirement.</span><span>Sign-in is simulated: no real account or outside service is contacted.</span></div></details>`;
-  }
   document.getElementById('nav').innerHTML =
     !S.session || !S.onboarded
       ? ''
@@ -65,11 +65,23 @@ function drawChrome() {
           ([k, l, leaves]) =>
             `<button role="tab" aria-selected="${k === 'more' ? !!ui.moreOpen || leaves.includes(ui.tab) : leaves.includes(ui.tab) && !ui.moreOpen}" aria-expanded="${k === 'more' ? !!ui.moreOpen : 'false'}" data-act="tab" data-v="${leaves[0]}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg><span>${l}</span></button>`,
         ).join('');
+  /* The round search button in the corner: hidden before sign-in, on Plans (which has its own button there) and while a sheet is open. */
+  document.getElementById('fab').hidden =
+    !S.session ||
+    !S.onboarded ||
+    ui.tab === 'plans' ||
+    !!(
+      ui.add ||
+      ui.qlog ||
+      ui.pick ||
+      ui.prog ||
+      ui.epRate ||
+      ui.qrate ||
+      ui.song ||
+      ui.nfm ||
+      ui.next
+    );
   drawStatus();
-  {
-    const gb = document.getElementById('gsbtn');
-    if (gb) gb.hidden = !S.session || !S.onboarded;
-  }
 }
 /* Color themes: the default violet is the stylesheet itself; every other palette is generated from one hue and injected as an override. Accent shades are picked per palette so white (light mode) or dark (dark mode) text on buttons stays readable. */
 const PALS = [
@@ -217,24 +229,5 @@ function render() {
   if (ui.tab === 'plans') {
     drawPlSug();
     drawShowSug();
-  }
-  {
-    const fb = document.getElementById('fab');
-    if (fb)
-      fb.hidden =
-        !S.onboarded ||
-        !S.session ||
-        ui.tab === 'plans' ||
-        !!(
-          ui.add ||
-          ui.qlog ||
-          ui.pick ||
-          ui.prog ||
-          ui.epRate ||
-          ui.qrate ||
-          ui.song ||
-          ui.nfm ||
-          ui.next
-        );
   }
 }

@@ -22,7 +22,12 @@ document.addEventListener('click', (e) => {
     } else if (/^(inext|iback|iskip|ifinish|au|editprefs)/.test(a)) window.scrollTo(0, 0);
   };
   const tab0 = ui.tab;
-  if (ui.gs && ui.gq && ui.gq.trim().length > 1 && ['open', 'logthis', 'pick'].includes(a)) {
+  if (
+    ui.gs &&
+    ui.gq &&
+    ui.gq.trim().length > 1 &&
+    ['open', 'logthis', 'pick', 'addnow', 'adddone'].includes(a)
+  ) {
     S.recentQ = [
       ui.gq.trim(),
       ...(S.recentQ || []).filter((x) => x.toLowerCase() !== ui.gq.trim().toLowerCase()),
@@ -1823,10 +1828,16 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'logthis':
+    case 'adddone':
       ui.add = false;
       ui.qlog = v;
+      ui.qlogDone = a === 'adddone' ? v : null;
       ui.editing = null;
       ui.pick = null;
+      break;
+    case 'addnow':
+      markInProgress(v);
+      save();
       break;
     case 'gotolog':
     case 'add':
@@ -1847,6 +1858,7 @@ document.addEventListener('click', (e) => {
     case 'edit':
       ui.add = false;
       ui.qlog = v;
+      ui.qlogDone = null;
       ui.editing = null;
       ui.pick = null;
       break;
@@ -1861,6 +1873,7 @@ document.addEventListener('click', (e) => {
       ui.progBack = null;
       ui.editing = null;
       ui.qlog = null;
+      ui.qlogDone = null;
       ui.epRate = null;
       break;
     case 'remove':
@@ -2036,6 +2049,7 @@ document.addEventListener('click', (e) => {
       if (!ui.qlog) ui.tab = 'recs';
       ui.fin = null;
       ui.qlog = null;
+      ui.qlogDone = null;
       ui.addRating = null;
       save();
       break;
@@ -2218,8 +2232,9 @@ document.addEventListener('change', (e) => {
     render();
     return;
   }
-  if (t.dataset && t.dataset.act === 'aupriv') {
+  if (t.id === 'au-priv') {
     ui.au.privacy = t.value;
+    render();
     return;
   }
   if (t.dataset && t.dataset.act === 'rvpriv') {

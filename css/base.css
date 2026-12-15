@@ -1,4 +1,4 @@
-/* Layout: slim header + scrollable tab bar, one centered 980px column of sections. Colour only marks format (book/film/tv/music/podcast); ink does the rest. */
+/* Layout: no header, a tab bar (top on wide screens, bottom on phones), one centered 980px column of sections. Colour only marks format (book/film/tv/music/podcast); ink does the rest. */
 :root {
   --bg: #edf0f3;
   --surface: #ffffff;
@@ -115,28 +115,17 @@ p {
   font-family: var(--mono);
   font-size: 12px;
 }
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-block: 18px 10px;
-}
-.proto {
-  font: 500 12px/1.4 var(--mono);
-  color: var(--muted);
-}
 .banner {
   background: var(--surface2);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 8px 12px;
+  margin-top: 12px;
   font-size: 13px;
   color: var(--fg);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+}
+.banner[hidden] {
+  display: none;
 }
 nav {
   display: flex;

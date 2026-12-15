@@ -1,4 +1,4 @@
-/* Sample catalog: 31 titles, 5 formats, plus hand-entered episode counts, track lists, run times, song tags and series. Tags are demo labels, not data from any database. */
+/* Sample catalog: well-known titles in 5 formats, plus hand-entered episode counts, track lists, run times, song tags and series. Tags are demo labels, not data from any database. */
 const TK = ['book', 'film', 'tv', 'music', 'pod'];
 const TYPES = {
   book: { l: 'Books', s: 'Book' },
@@ -566,6 +566,22 @@ const CATALOG = [
     2012,
     'genre:mystery genre:comedy mood:eerie mood:funny setting:small-town style:high-concept',
   ),
+  C(
+    'b19',
+    'book',
+    'Twilight',
+    'Stephenie Meyer',
+    2005,
+    'genre:romance genre:fantasy theme:identity theme:family mood:tense setting:small-town style:high-concept',
+  ),
+  C(
+    'f20',
+    'film',
+    'Twilight (2008)',
+    'Catherine Hardwicke',
+    2008,
+    'genre:romance genre:fantasy theme:identity mood:tense setting:small-town',
+  ),
 ];
 const ITEM = Object.fromEntries(CATALOG.map((c) => [c.id, c]));
 /* Titles from imported files that are not in the sample catalog. They have no taste tags, so they show in the library and counts but do not affect recommendations. */
@@ -682,6 +698,7 @@ const SAME = [
   ['b15', 'f19'],
   ['b3', 't4'],
   ['b9', 'f18'],
+  ['b19', 'f20'],
 ];
 /* Series, in order. Only titles that are in this small sample catalog are listed, so a series here can be incomplete. */
 const SERIES = [
@@ -690,6 +707,77 @@ const SERIES = [
   { n: 'Percy Jackson & the Olympians books', ids: ['b14', 'b15', 'b16', 'b17', 'b18'] },
   { n: 'Percy Jackson films', ids: ['f17', 'f19'] },
 ];
+/* Extra words search matches besides title, creator and tags: main characters, places, creatures and topics, so typing "vampire" or "Bella Swan" finds Twilight. Hand-written demo data; a real version would get these from a metadata service. */
+const SEARCH_WORDS = {
+  b1: 'Kathy, Tommy, Ruth, Hailsham, clones, organ donors, boarding school, England',
+  b2: 'Richard Papen, Henry Winter, Bunny Corcoran, Julian Morrow, Vermont, college, classics, Greek, murder',
+  b3: 'Kirsten Raymonde, Arthur Leander, Traveling Symphony, pandemic, flu, Shakespeare, post-apocalyptic',
+  b4: 'Marianne Sheridan, Connell Waldron, Ireland, Sligo, Trinity College, Dublin, first love',
+  b5: 'Ryland Grace, Rocky, Eridian, astronaut, space, spaceship, aliens, astrophage, science',
+  b6: 'Stevens, butler, Miss Kenton, Darlington Hall, England, road trip, regret',
+  b7: 'Elizabeth Bennet, Mr Darcy, Jane Bennet, Bingley, Wickham, Pemberley, Regency, marriage',
+  b8: 'Kvothe, Denna, Bast, Chandrian, University, magic, wizard, music, Kingkiller Chronicle',
+  f1: 'Christine McPherson, Saoirse Ronan, Sacramento, Catholic school, mother and daughter, prom',
+  f2: 'Nora, Hae Sung, Arthur, Greta Lee, Seoul, New York, Korea, childhood sweethearts, fate',
+  f3: 'Gordie, Chris, Teddy, Vern, Stephen King, The Body, railroad tracks, summer, boyhood',
+  f4: 'Louise Banks, Amy Adams, heptapods, aliens, linguistics, language, time, first contact',
+  f5: 'M. Gustave, Zero Moustafa, concierge, hotel, Ralph Fiennes, painting, Zubrowka',
+  f6: 'Evelyn Wang, Waymond, Joy, Jobu Tupaki, Michelle Yeoh, multiverse, laundromat, taxes, everything bagel',
+  f7: 'Wooderson, Mitch Kramer, Pink, Matthew McConaughey, 1976, last day of school, Texas, hazing',
+  f8: 'Jesse, Celine, Ethan Hawke, Julie Delpy, Vienna, train, one night, strangers',
+  f9: 'Marianne, Heloise, painter, portrait, Brittany, island, 18th century, French',
+  f10: 'Ofelia, the faun, Pale Man, Captain Vidal, Spanish Civil War, fairy tale, labyrinth',
+  f11: 'Benoit Blanc, Harlan Thrombey, Marta Cabrera, Daniel Craig, whodunit, detective, murder, family inheritance',
+  f12: 'Chris Washington, Rose Armitage, Daniel Kaluuya, the Sunken Place, hypnosis, horror, girlfriend’s parents',
+  f13: 'Elizabeth Bennet, Mr Darcy, Keira Knightley, Matthew Macfadyen, Pemberley, Regency',
+  f14: 'Kathleen Kelly, Joe Fox, Meg Ryan, Tom Hanks, bookstore, email, New York, rom-com',
+  f15: 'Katniss Everdeen, Peeta Mellark, Gale, Haymitch, Effie, Jennifer Lawrence, District 12, Panem, arena',
+  f16: 'Katniss Everdeen, Peeta Mellark, Finnick Odair, Quarter Quell, Jennifer Lawrence, Panem, arena',
+  f17: 'Percy Jackson, Annabeth Chase, Grover Underwood, Poseidon, Zeus, demigods, Greek gods, Camp Half-Blood',
+  f18: 'Jo March, Meg, Amy, Beth, Laurie, Saoirse Ronan, Florence Pugh, sisters, Civil War',
+  f19: 'Percy Jackson, Annabeth Chase, Grover, Tyson, Golden Fleece, demigods, Greek gods, sea monsters',
+  f20: 'Bella Swan, Edward Cullen, Jacob Black, Kristen Stewart, Robert Pattinson, vampires, vampire, werewolves, Forks, Washington',
+  t1: 'Lindsay Weir, Sam Weir, Daniel Desario, Nick Andopolis, Ken, Bill Haverchuck, 1980, high school, Michigan',
+  t2: 'Eleven, Mike Wheeler, Dustin, Lucas, Will Byers, Hopper, Joyce, Steve Harrington, Hawkins, Upside Down, Demogorgon, 1980s',
+  t3: 'Fleabag, the Priest, Hot Priest, Claire, Boo, godmother, London, café, guinea pig, breaking the fourth wall',
+  t4: 'Kirsten, Jeevan, Arthur Leander, Traveling Symphony, pandemic, flu, Mackenzie Davis, post-apocalyptic',
+  t5: 'Mark Scout, Helly R, Dylan, Irving, Milchick, Harmony Cobel, Lumon, innie, outie, Adam Scott, office',
+  t6: 'Carmy Berzatto, Sydney, Richie, Marcus, Jeremy Allen White, Chicago, restaurant, chef, kitchen, Italian beef',
+  t7: 'Lorelai Gilmore, Rory Gilmore, Luke Danes, Stars Hollow, Chilton, Yale, Paris Geller, coffee, mother and daughter',
+  t8: 'Daphne Bridgerton, Simon Basset, Anthony, Kate Sharma, Penelope Featherington, Colin, Lady Whistledown, Regency, London, Julia Quinn',
+  t9: 'Charles, Oliver, Mabel, Selena Gomez, Steve Martin, Martin Short, Arconia, podcast, true crime, New York',
+  t10: 'Elizabeth Bennet, Mr Darcy, Colin Firth, Jennifer Ehle, Pemberley, BBC, Regency',
+  t11: 'Percy Jackson, Annabeth Chase, Grover Underwood, Walker Scobell, demigods, Greek gods, Camp Half-Blood',
+  m1: 'Sufjan, folk, grief, mother, Oregon, Fourth of July, Should Have Known Better',
+  m2: 'Phoebe Bridgers, Kyoto, Garden Song, Moon Song, I Know the End, indie, sad',
+  m3: 'Thom Yorke, Radiohead, Nude, Reckoner, Weird Fishes, All I Need, pay what you want',
+  m4: 'Kevin Parker, Tame Impala, The Less I Know the Better, Let It Happen, psychedelic',
+  m5: 'Stevie Nicks, Lindsey Buckingham, Christine McVie, Dreams, Go Your Own Way, The Chain, 1970s',
+  m6: 'Phoebe Bridgers, Julien Baker, Lucy Dacus, boygenius, Not Strong Enough, supergroup',
+  m7: 'Taylor Swift, Cruel Summer, Lover, The Archer, pop, love songs',
+  m8: 'Taylor Swift, cardigan, august, betty, exile, the 1, Bon Iver, Aaron Dessner, pandemic',
+  m9: 'Frank Ocean, Blond, Nikes, Ivy, Pink + White, Self Control, Nights, R&B',
+  m10: 'Justin Vernon, Bon Iver, Skinny Love, Flume, cabin, Wisconsin, winter, heartbreak',
+  p1: 'Ira Glass, public radio, stories, WBEZ, Chicago, documentary',
+  p2: 'Jonathan Goldstein, Gimlet, regrets, unfinished business, phone calls',
+  p3: 'Roman Mars, design, architecture, cities, objects, flags',
+  p4: 'Hrishikesh Hirway, songwriting, how songs are made, musicians',
+  p5: 'Jad Abumrad, Robert Krulwich, science, curiosity, WNYC',
+  p6: 'New York Times, love stories, relationships, essays, dating',
+  p7: 'Sarah Koenig, Adnan Syed, Hae Min Lee, true crime, murder, Baltimore, investigation',
+  p8: 'Cecil Palmer, Carlos, Night Vale, desert, radio host, conspiracy, supernatural',
+  b9: 'Jo March, Meg, Beth, Amy, Laurie, Marmee, sisters, Civil War, Massachusetts',
+  b10: 'Bilbo Baggins, Gandalf, Thorin, Smaug, dwarves, dragon, hobbit, the One Ring, Middle-earth, Lord of the Rings',
+  b11: 'Katniss Everdeen, Peeta Mellark, Gale Hawthorne, Haymitch, District 12, Panem, Capitol, arena, tributes',
+  b12: 'Katniss Everdeen, Peeta Mellark, Finnick Odair, Quarter Quell, Panem, rebellion, mockingjay',
+  b13: 'Katniss Everdeen, Peeta Mellark, Gale, President Snow, President Coin, District 13, Panem, rebellion, war',
+  b14: 'Percy Jackson, Annabeth Chase, Grover Underwood, Poseidon, Zeus, demigods, Greek gods, Camp Half-Blood',
+  b15: 'Percy Jackson, Annabeth Chase, Grover, Tyson, Golden Fleece, cyclops, demigods, Greek gods',
+  b16: 'Percy Jackson, Annabeth Chase, Thalia, Artemis, the Titan’s Curse, Nico di Angelo, demigods, Greek gods',
+  b17: 'Percy Jackson, Annabeth Chase, Daedalus, labyrinth, Luke, demigods, Greek gods, Camp Half-Blood',
+  b18: 'Percy Jackson, Annabeth Chase, Kronos, Luke Castellan, Titans, Olympus, demigods, Greek gods',
+  b19: 'Bella Swan, Edward Cullen, Jacob Black, the Cullens, vampires, vampire, werewolves, Forks, Washington, Twilight Saga',
+};
 const creators = (by) =>
   String(by)
     .split(/,\s*|\s+and\s+/)

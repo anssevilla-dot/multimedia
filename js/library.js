@@ -132,6 +132,7 @@ function vLog() {
 }
 const vSearch = () =>
   `<div class="sheet-bg" data-act="gsclose"></div><div class="sheet" style="height:88vh;max-height:88vh;display:flex;flex-direction:column;gap:12px" role="dialog" aria-label="Search"><div class="row between"><h3>Search</h3><button class="btn sm ghost" data-act="gsclose">Close</button></div><div class="row" style="flex-wrap:nowrap;gap:8px"><input type="search" id="gs-q" placeholder="Search a title, creator or genre" value="${esc(ui.gq || '')}" aria-label="Search titles, creators and genres" autocomplete="off" style="flex:1 1 0;min-width:0"><button class="btn ghost gsfilter" data-act="gsfilter" aria-label="Filter by format" aria-expanded="${!!ui.gsFilter}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button></div>${ui.gsFilter ? typeChips(ui.gsType || 'all', 'gstype') : ''}<div id="gsResults" aria-live="polite" style="display:grid;gap:10px;overflow-y:auto;align-content:start;min-height:0;flex:1 1 auto"></div><p class="note">Searches this prototype’s sample catalog (${CATALOG.length} titles) and anything you imported. It does not search the wider internet. A real version would search a metadata service so any title could be found and added.</p></div>`;
+/* Search: every word must appear in the title, creator, tags or SEARCH_WORDS (characters, places, topics). Title hits rank first. Each result carries `why`: the character, place or tag it matched on when the title and creator did not, so "Bella Swan" shows why Twilight came up. */
 function gsFind(q) {
   const nq = norm(q),
     words = q
@@ -141,24 +142,32 @@ function gsFind(q) {
       .filter(Boolean);
   if (!words.length) return null;
   return CATALOG.map((c) => {
-    const hay = norm(c.title + ' ' + c.by),
-      th = norm(c.title),
-      tg = c.tags.map((t) => tn(t).toLowerCase()).join(' ');
     if (ui.gsType && ui.gsType !== 'all' && c.type !== ui.gsType) return null;
-    if (!words.every((w) => hay.includes(w) || tg.includes(w))) return null;
+    const th = norm(c.title),
+      hay = norm(c.title + ' ' + c.by),
+      extra = [...c.tags.map(tn), ...(SEARCH_WORDS[c.id] || '').split(', ').filter(Boolean)],
+      ex = norm(extra.join(' '));
+    if (!words.every((w) => hay.includes(w) || ex.includes(w))) return null;
+    const why = words.every((w) => hay.includes(w))
+      ? ''
+      : extra
+          .map((x) => [x, words.filter((w) => norm(x).includes(w)).length])
+          .filter(([, n]) => n)
+          .sort((m, n) => n[1] - m[1] || m[0].length - n[0].length)[0][0];
     return {
       c,
+      why,
       sc:
         (th === nq ? 6 : 0) +
         (th.startsWith(nq) ? 3 : 0) +
         (th.includes(nq) ? 2 : 0) +
-        words.filter((w) => th.includes(w)).length,
+        words.filter((w) => th.includes(w)).length +
+        (why ? 0 : 1),
     };
   })
     .filter(Boolean)
     .sort((a, b) => b.sc - a.sc || a.c.title.localeCompare(b.c.title))
-    .slice(0, 20)
-    .map((x) => x.c);
+    .slice(0, 20);
 }
 function drawGs() {
   const box = document.getElementById('gsResults');
@@ -184,11 +193,10 @@ function drawGs() {
     box.innerHTML = `<p class="muted"><b>No match in the sample catalog.</b> Try fewer words or another format. The prototype can only log titles that are in its catalog; a real version would search a metadata service.</p><div class="row"><button class="btn sm ghost" data-act="add">Browse the full catalog</button></div>`;
     return;
   }
-  box.innerHTML = L.map((c) => {
-    const r = rec(c.id),
-      sv = isSaved(c.id);
-    return `<div class="card"><div class="row between">${chipT(c.type)}${r ? `<span class="badge">${STATUS[c.type][r.status]}</span>` : ''}</div><b><button class="linkbtn" data-act="open" data-v="${c.id}">${esc(c.title)}</button></b><div class="muted">${[c.by && c.by !== 'Unknown' ? esc(c.by) : '', c.year || ''].filter(Boolean).join(' · ')}</div><div class="row"><button class="btn sm ${sv ? '' : ''}" data-act="pick" data-v="${c.id}">${sv ? 'Saved ✓' : 'Save to list'}</button><button class="btn sm ghost" data-act="logthis" data-v="${c.id}">${r ? 'Edit log' : 'Log it'}</button></div></div>`;
-  }).join('');
+  box.innerHTML = L.map(
+    ({ c, why }) =>
+      `<div class="card"><div class="row between">${chipT(c.type)}</div><b><button class="linkbtn" data-act="open" data-v="${c.id}">${esc(c.title)}</button></b><div class="muted">${[c.by && c.by !== 'Unknown' ? esc(c.by) : '', c.year || ''].filter(Boolean).join(' · ')}</div>${why ? `<div class="note">Matches “${esc(why)}”</div>` : ''}<div class="row">${addBtn(c)}</div></div>`,
+  ).join('');
 }
 function drawLogResults() {
   const q = ui.logQ.trim().toLowerCase();
@@ -207,7 +215,28 @@ function drawLogResults() {
       })
       .join('') || '<p class="muted">No matches in the sample catalog.</p>';
 }
-function logForm(it) {
+/* "Currently watching" from the Add menu: start an entry, or move an existing one back to in progress. */
+function markInProgress(id) {
+  const r = rec(id);
+  if (r) {
+    r.status = 'progress';
+    r.detail = r.detail || {};
+    r.date = today();
+    return;
+  }
+  S.records.push({
+    id: 'r_' + id,
+    itemId: id,
+    status: 'progress',
+    rating: null,
+    date: today(),
+    detail: {},
+    stood: [],
+    note: '',
+    source: 'manual',
+  });
+}
+function logForm(it, asStatus) {
   const r = rec(it.id) || {
     status: 'done',
     rating: 4,
@@ -216,6 +245,7 @@ function logForm(it) {
     stood: [],
     note: '',
   };
+  const st = asStatus || r.status;
   const d = r.detail || {};
   const noR = !rec(it.id) ? false : r.rating == null && ui.addRating !== it.id;
   const detail =
@@ -234,10 +264,10 @@ function logForm(it) {
   return `<section class="panel" id="logform"><h2>${rec(it.id) ? 'Edit' : 'Log'}: ${esc(it.title)}</h2><div class="muted">${TYPES[it.type].s} · ${esc(it.by)} · ${it.year}</div>
  <div class="form">
  <label>Status<select id="f-status">${Object.entries(STATUS[it.type])
-   .map(([k, l]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`)
+   .map(([k, l]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${l}</option>`)
    .join('')}</select></label>
- <label id="w-started" ${r.status === 'planned' ? 'hidden' : ''}>Date started${it.type === 'book' || it.type === 'tv' ? ' (optional, lets us show how long it took)' : ''}<input type="date" id="f-started" value="${r.started || ''}"></label>
- <label id="w-date" ${r.status === 'planned' ? 'hidden' : ''}><span id="l-date">${r.status === 'done' ? 'Date finished' : r.status === 'stopped' ? 'Date stopped' : 'Last activity'}</span><input type="date" id="f-date" value="${r.date || today()}"></label>
+ <label id="w-started" ${st === 'planned' ? 'hidden' : ''}>Date started${it.type === 'book' || it.type === 'tv' ? ' (optional, lets us show how long it took)' : ''}<input type="date" id="f-started" value="${r.started || ''}"></label>
+ <label id="w-date" ${st === 'planned' ? 'hidden' : ''}><span id="l-date">${st === 'done' ? 'Date finished' : st === 'stopped' ? 'Date stopped' : 'Last activity'}</span><input type="date" id="f-date" value="${r.date || today()}"></label>
  <div class="full"><label>Rating (drag or tap the stars; quarter stars work)</label>${starPicker('f-rating', noR ? null : (r.rating ?? 4), 'Rating')}</div>
  <label class="inline" style="align-self:end"><input type="checkbox" id="f-norating" ${noR ? 'checked' : ''}> No rating yet</label>
  <p class="note full" style="margin:0">${rec(it.id) && rec(it.id).rating != null ? 'If you change the rating, your old one is kept under “Past ratings” and only the new one counts.' : 'Rating the same title again later replaces this one; the old rating is kept as history.'}</p>
