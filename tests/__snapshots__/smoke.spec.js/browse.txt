@@ -15,13 +15,13 @@ Adaptations
 drama
 22
 romance
-15
+17
 comedy
 14
+fantasy
+13
 sci-fi
 13
-fantasy
-11
 historical
 9
 thriller

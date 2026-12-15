@@ -101,6 +101,12 @@ FILM
 Shares romance, historical, drama
 Log
 Save to list
+BOOK
+Twilight
+Stephenie Meyer
+Shares romance, family, identity
+Log
+Save to list
 TV SHOW
 Shares drama, family, identity
 Finished
@@ -141,10 +147,6 @@ Log
 Save to list
 TV SHOW
 Shares romance, drama, family
-Log
-Save to list
-BOOK
-Shares family, identity
 Log
 Save to list
 Song

@@ -44,7 +44,7 @@ function vQlog() {
     ui.qlog = null;
     return '';
   }
-  return `<div class="sheet-bg" data-act="cancel"></div><div class="sheet" style="max-height:88vh" role="dialog" aria-label="Log ${esc(it.title)}">${ui.fin && ui.fin.id === it.id ? vFin() : ''}${logForm(it)}</div>`;
+  return `<div class="sheet-bg" data-act="cancel"></div><div class="sheet" style="max-height:88vh" role="dialog" aria-label="Log ${esc(it.title)}">${ui.fin && ui.fin.id === it.id ? vFin() : ''}${logForm(it, ui.qlogDone === it.id ? 'done' : null)}</div>`;
 }
 const niceEp = (l) => l.replace(/^S(\d+) E(\d+)$/, 'Season $1, Episode $2');
 function progLine(c, d) {

@@ -272,6 +272,7 @@ const ui = {
   pairFrom: null,
   libTag: null,
   qlog: null,
+  qlogDone: null,
   epRate: null,
   qrate: null,
   fopen: null,
